@@ -492,6 +492,14 @@ jobs:
           name: ios-bundle
           path: Native-Mobile-Resources-main/deployment/native/bundle/iOS
           if-no-files-found: error
+      - name: "Upload generated native dependencies"
+        # Native dependencies declared by the widgets and JS actions in the project, as Studio Pro hands them
+        # to customer native builds. The app jobs install them, so an uninstallable declaration fails the PR.
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f #v7
+        with:
+          name: native-dependencies
+          path: Native-Mobile-Resources-main/deployment/model/nativeDependencies.json
+          if-no-files-found: error
       - name: "Upload portable app package"
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f #v7
         with:
@@ -534,6 +542,11 @@ jobs:
         with:
           name: android-bundle
           path: bundles/android
+      - name: "Download generated native dependencies"
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: native-dependencies
+          path: native-dependencies
       # Only the JS bundle can be swapped into a cached APK: aapt2 rewrites the artifact's res/
       # density qualifiers into resources.arsc, so a resource change needs a full rebuild.
       - name: "Resolve Android APK cache inputs"
@@ -558,7 +571,7 @@ jobs:
           path: android-apk-cache
           # No restore-keys: a partial-input change must rebuild. gradle autolinks from
           # native_dependencies.json, so it belongs in the key.
-          key: android-apk-v1-${{ runner.os }}-${{ env.BUILD_TOOLS_ID }}-${{ env.NT_SHA }}-${{ hashFiles('native-template/package-lock.json', 'native-widgets/configs/e2e/native_dependencies.json', 'native-widgets/configs/e2e/config.json', 'native-widgets/configs/e2e/google-services.json', 'native-widgets/scripts/test/add-native-dependencies.js') }}
+          key: android-apk-v1-${{ runner.os }}-${{ env.BUILD_TOOLS_ID }}-${{ env.NT_SHA }}-${{ hashFiles('native-template/package-lock.json', 'native-widgets/configs/e2e/native_dependencies.json', 'native-dependencies/nativeDependencies.json','native-widgets/configs/e2e/config.json', 'native-widgets/configs/e2e/google-services.json', 'native-widgets/scripts/test/add-native-dependencies.js') }}
       - name: "Verify restored Android APK"
         shell: bash
         run: |
@@ -624,7 +637,7 @@ jobs:
           cp -r bundles/android/* native-template/android/app/src/main/
           mv native-widgets/configs/e2e/config.json native-template
           mv native-widgets/configs/e2e/google-services.json native-template/android/app
-          node native-widgets/scripts/test/add-native-dependencies.js
+          node native-widgets/scripts/test/add-native-dependencies.js native-dependencies/nativeDependencies.json
       - name: "Install dependencies"
         if: env.ANDROID_APK_CACHED != 'true'
         working-directory: native-template
@@ -772,6 +785,11 @@ jobs:
         with:
           name: ios-bundle
           path: bundles/ios
+      - name: "Download generated native dependencies"
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: native-dependencies
+          path: native-dependencies
       # `Bundle` is a folder reference resolved at launch by getJSBundleFile(), not compiled in,
       # so a widget-only change can reuse the cached .app with that folder swapped.
       - name: "Resolve iOS app cache inputs"
@@ -789,7 +807,7 @@ jobs:
           path: native-template/ios/build/Build/Products
           # No restore-keys: `pod install` regenerates Podfile.lock from native_dependencies.json,
           # so the lock alone is not enough.
-          key: ios-app-v1-${{ runner.os }}-${{ env.XCODE_ID }}-${{ env.NT_SHA }}-${{ hashFiles('native-template/package-lock.json', 'native-template/ios/Podfile', 'native-template/ios/Podfile.lock', 'native-widgets/configs/e2e/native_dependencies.json', 'native-widgets/configs/e2e/config.json', 'native-widgets/scripts/test/add-native-dependencies.js') }}
+          key: ios-app-v1-${{ runner.os }}-${{ env.XCODE_ID }}-${{ env.NT_SHA }}-${{ hashFiles('native-template/package-lock.json', 'native-template/ios/Podfile', 'native-template/ios/Podfile.lock', 'native-widgets/configs/e2e/native_dependencies.json', 'native-dependencies/nativeDependencies.json','native-widgets/configs/e2e/config.json', 'native-widgets/scripts/test/add-native-dependencies.js') }}
       - name: "Verify restored iOS app"
         shell: bash
         run: |
@@ -832,7 +850,7 @@ jobs:
           mkdir -p native-template/ios/Bundle
           cp -r bundles/ios/* native-template/ios/Bundle/
           mv native-widgets/configs/e2e/config.json native-template
-          node native-widgets/scripts/test/add-native-dependencies.js
+          node native-widgets/scripts/test/add-native-dependencies.js native-dependencies/nativeDependencies.json
       - name: "Install Node dependencies"
         if: env.IOS_APP_CACHED != 'true'
         working-directory: native-template
