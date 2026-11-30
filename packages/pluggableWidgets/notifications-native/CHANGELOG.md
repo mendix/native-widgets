@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 -   We fixed an issue where tapping a local notification did not run the On open action when the notification opened the app from a closed state.
 -   We fixed an issue where the widget registered duplicate listeners for local notifications.
+-   We fixed an issue where the On receive action did not run for local notifications delivered while the app is open.
 
 ## [5.4.0] - 2026-11-25
 
