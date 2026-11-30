@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+-   The Has notification permission and Request notification permission actions no longer depend on Firebase. Apps that only use local notifications no longer need Firebase configuration files.
+-   The Get push notification token action now registers the device for remote messages on iOS if needed, which was previously done by the Request notification permission action.
+
 ## [13.0.0] Native Mobile Resources - 2026-11-25
 
 ### Fixed
