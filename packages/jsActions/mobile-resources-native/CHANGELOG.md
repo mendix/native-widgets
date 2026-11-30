@@ -6,10 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
-### Changed
-
--   We refactored the GetDeviceInfo action to use the shared device metrics utility instead of directly importing react-native-device-info.
-
 ## [12.7.0] Native Mobile Resources - 2026-11-20
 
 ## [4.6.0] BarcodeScanner
