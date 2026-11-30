@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+-   Firebase is now an optional dependency of the Notifications widget. Apps that only use local notifications no longer need Firebase configuration. Push notifications are handled when Firebase is available in the app, for example through the Get push notification token action. This requires a native template that resolves missing Firebase packages to an empty module.
+
+### Fixed
+
+-   We fixed an issue where tapping a local notification did not run the On open action when the notification opened the app from a closed state.
+-   We fixed an issue where the widget registered duplicate listeners for local notifications.
+
 ## [5.4.0] - 2026-11-25
 
 ### Changed
