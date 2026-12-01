@@ -853,7 +853,8 @@ jobs:
           mkdir -p native-template/ios/Bundle
           cp -r bundles/ios/* native-template/ios/Bundle/
           mv native-widgets/configs/e2e/config.json native-template
-          node native-widgets/scripts/test/add-native-dependencies.js native-dependencies/nativeDependencies.json
+          # Firebase pods need Native Builder setup (modular headers / frameworks) that the CI app lacks; Android still installs them.
+          SKIP_NATIVE_DEPENDENCIES="@react-native-firebase/" node native-widgets/scripts/test/add-native-dependencies.js native-dependencies/nativeDependencies.json
       - name: "Install Node dependencies"
         if: env.IOS_APP_CACHED != 'true'
         working-directory: native-template
