@@ -183,6 +183,9 @@ jobs:
         if: steps.check-input.outputs.source == 'auto'
         id: determine-nt-branch
         # Node (preinstalled on the runner) — no setup-python / pip; the script has no deps.
+        env:
+          # Authenticated GitHub API calls avoid the shared-IP rate limit (HTTP 403).
+          GITHUB_TOKEN: ${{ github.token }}
         run: node ./.github/scripts/determine-nt-version.mjs "${{ needs.mendix-version.outputs.mendix_version }}"
       - name: "Set output nt_branch"
         id: set-output
