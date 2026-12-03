@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 -   Migrated the "Geocode" action from the unmaintained `react-native-geocoder` to `react-native-nitro-geolocation` on native. When native geocoding fails or finds no results and a geocoding provider and API key are configured, the action now falls back to that provider.
+-   Migrated the "Reverse geocode" action from the unmaintained `react-native-geocoder` to `react-native-nitro-geolocation` on native. When native reverse geocoding fails or returns no address and a geocoding provider and API key are configured, the action now falls back to that provider. On iOS, the returned address is now composed by `react-native-nitro-geolocation` and can be formatted differently than before.
 
 ## [8.0.1] Nanoflow Commons - 2026-11-25
 
