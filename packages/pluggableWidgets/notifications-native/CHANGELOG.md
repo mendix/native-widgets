@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### BREAKING
+
+-   The widget no longer installs Firebase. Push notifications are only handled when Firebase is available in the app, for example through the Get push notification token action from Native Mobile Resources. Apps that use push notifications without that action must add it.
+-   Native Template builds require a Native Template version that resolves missing Firebase packages to an empty module (mendix/native-template#1376). Older versions fail to bundle apps that do not use Firebase.
+
 ### Changed
 
 -   Firebase is now an optional dependency of the Notifications widget. Apps that only use local notifications no longer need Firebase configuration. Push notifications are handled when Firebase is available in the app, for example through the Get push notification token action. This requires a native template that resolves missing Firebase packages to an empty module.
