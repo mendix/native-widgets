@@ -5,7 +5,7 @@
 // - the code between BEGIN USER CODE and END USER CODE
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
-import messaging from "@react-native-firebase/messaging";
+import notifee, { AuthorizationStatus } from "react-native-notify-kit";
 
 // BEGIN EXTRA CODE
 // END EXTRA CODE
@@ -17,26 +17,16 @@ import messaging from "@react-native-firebase/messaging";
  */
 export async function HasNotificationPermission(): Promise<boolean> {
     // BEGIN USER CODE
-    // Documentation https://rnfirebase.io/docs/v5.x.x/notifications/receiving-notifications
+    // Documentation https://github.com/marcocrupi/react-native-notify-kit
+    const allowedAuthorizationStatuses = [AuthorizationStatus.AUTHORIZED, AuthorizationStatus.PROVISIONAL];
 
-    const enum permissionStatus {
-        NotDetermined = -1,
-        Denied = 0,
-        Authorized = 1,
-        Provisional = 2
+    try {
+        const settings = await notifee.getNotificationSettings();
+        return allowedAuthorizationStatuses.includes(settings.authorizationStatus);
+    } catch (error) {
+        console.error("Failed to check notification permission", error);
+        return false;
     }
-
-    const allowedAuthorizationStatuses = [permissionStatus.Authorized, permissionStatus.Provisional];
-
-    return messaging()
-        .hasPermission()
-        .then((authStatus: number) => {
-            if (allowedAuthorizationStatuses.includes(authStatus)) {
-                return Promise.resolve(true);
-            } else {
-                return Promise.resolve(false);
-            }
-        });
 
     // END USER CODE
 }
