@@ -37,13 +37,17 @@ function toAndroidUri(uri: string): string {
     return Platform.OS === "android" && !/^https?:\/\//i.test(uri) ? `file:///${uri}` : uri;
 }
 
-export async function convertImageProps(
+/**
+ * Resolves the image source synchronously, so the image does not start with an empty render.
+ * Returns undefined only for SVG urls, whose content has to be fetched first (see convertImageProps).
+ */
+export function getImageSource(
     datasource: DatasourceEnum,
     imageIcon: DynamicValue<NativeIcon> | undefined,
     imageObject: DynamicValue<NativeImage> | undefined,
     imageUrl: DynamicValue<string> | undefined,
     defaultImageDynamic: DynamicValue<NativeImage> | undefined
-): Promise<CustomImageObjectProps> {
+): CustomImageObjectProps | undefined {
     const fallback: CustomImageObjectProps = {
         type: undefined,
         image: undefined
@@ -96,10 +100,7 @@ export async function convertImageProps(
         case "imageUrl":
             if (imageUrl?.status === ValueStatus.Available) {
                 if (imageUrl.value?.endsWith(".svg")) {
-                    return {
-                        type: "staticSVG",
-                        image: await (await fetch(imageUrl.value as string)).text()
-                    };
+                    return undefined;
                 }
                 return {
                     type: "dynamicImage",
@@ -128,6 +129,108 @@ export async function convertImageProps(
         }
         default:
             return fallback;
+    }
+}
+
+export async function convertImageProps(
+    datasource: DatasourceEnum,
+    imageIcon: DynamicValue<NativeIcon> | undefined,
+    imageObject: DynamicValue<NativeImage> | undefined,
+    imageUrl: DynamicValue<string> | undefined,
+    defaultImageDynamic: DynamicValue<NativeImage> | undefined
+): Promise<CustomImageObjectProps> {
+    const source = getImageSource(datasource, imageIcon, imageObject, imageUrl, defaultImageDynamic);
+    if (source) {
+        return source;
+    }
+    return {
+        type: "staticSVG",
+        image: await (await fetch(imageUrl?.value as string)).text()
+    };
+}
+
+/** Identifies the image a source points to, so state measured for one image is not reused for another. */
+export function getSourceKey(source: CustomImageObjectProps | undefined): string | undefined {
+    const image = source?.image;
+    if (!source?.type || image === undefined || image === "") {
+        return undefined;
+    }
+    if (typeof image === "object") {
+        const value = "uri" in image ? image.uri : "iconClass" in image ? image.iconClass : JSON.stringify(image);
+        return `${source.type}:${value}`;
+    }
+    return `${source.type}:${image}`;
+}
+
+export function toDimensions(width: number, height: number): DimensionsType {
+    return { width, height, aspectRatio: width / height };
+}
+
+// Natural sizes of remote and local images, kept for the app session. Lists unmount or recycle items while
+// scrolling; without this every remounted image would be measured again and grow from zero height, which
+// shifts the content above the viewport when scrolling up.
+const MAX_CACHED_DIMENSIONS = 500;
+const imageDimensionsCache = new Map<string, DimensionsType>();
+
+export function cacheImageDimensions(source: CustomImageObjectProps, width: number, height: number): void {
+    const key = getSourceKey(source);
+    if (!key || !width || !height) {
+        return;
+    }
+    if (imageDimensionsCache.size >= MAX_CACHED_DIMENSIONS && !imageDimensionsCache.has(key)) {
+        const oldestKey = imageDimensionsCache.keys().next().value;
+        if (oldestKey !== undefined) {
+            imageDimensionsCache.delete(oldestKey);
+        }
+    }
+    imageDimensionsCache.set(key, toDimensions(width, height));
+}
+
+// Width available to an image, per image widget. Every item of a list renders the same widget at the same width,
+// so the width measured for one item lets the next items render at their final size right away.
+const MAX_CACHED_LAYOUT_WIDTHS = 100;
+const layoutWidthCache = new Map<string, number>();
+
+export function cacheLayoutWidth(widgetName: string, width: number): void {
+    if (!width) {
+        return;
+    }
+    if (layoutWidthCache.size >= MAX_CACHED_LAYOUT_WIDTHS && !layoutWidthCache.has(widgetName)) {
+        const oldestKey = layoutWidthCache.keys().next().value;
+        if (oldestKey !== undefined) {
+            layoutWidthCache.delete(oldestKey);
+        }
+    }
+    layoutWidthCache.set(widgetName, width);
+}
+
+export function getCachedLayoutWidth(widgetName: string): number | undefined {
+    return layoutWidthCache.get(widgetName);
+}
+
+export function clearImageCaches(): void {
+    imageDimensionsCache.clear();
+    layoutWidthCache.clear();
+}
+
+/** Returns the natural size of an image when it is available without loading the image. */
+export function getKnownImageDimensions(source: CustomImageObjectProps): DimensionsType | undefined {
+    switch (source.type) {
+        case "staticImage": {
+            const resolvedAssetSource = RNImage.resolveAssetSource(source.image as ImageURISource | number);
+            const { width, height } = resolvedAssetSource ?? {};
+            return width && height ? toDimensions(width, height) : undefined;
+        }
+        case "staticSVG": {
+            const { width, height } = calculateSvgDimensions(source.image as string);
+            return width && height ? toDimensions(width, height) : undefined;
+        }
+        case "dynamicImage": {
+            const key = getSourceKey(source);
+            return key ? imageDimensionsCache.get(key) : undefined;
+        }
+        default:
+            return undefined;
     }
 }
 
