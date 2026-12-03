@@ -1,7 +1,7 @@
 import type { FirebaseMessagingTypes } from "@react-native-firebase/messaging";
 import { executeAction } from "@mendix/piw-utils-internal";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { NativeModules, Platform } from "react-native";
+import { Platform } from "react-native";
 import { ActionValue, ValueStatus, Option } from "mendix";
 import notifee, { EventType, Notification as LocalNotification } from "react-native-notify-kit";
 
@@ -25,17 +25,15 @@ type Messaging = typeof import("@react-native-firebase/messaging").default;
 /**
  * Firebase is an optional dependency of this widget: it is not declared as a native dependency, so apps that only use
  * local notifications don't require Firebase configuration. It's available when another part of the app (e.g. the
- * "Get push notification token" action) depends on it. Only load it when its native modules are present.
+ * "Get push notification token" action) depends on it. When it isn't installed, the native template resolves it to an
+ * empty module, so `default` is not a function.
  */
 async function loadMessaging(): Promise<Messaging | undefined> {
-    if (!NativeModules.RNFBAppModule || !NativeModules.RNFBMessagingModule) {
-        return undefined;
-    }
     try {
         const module = await import("@react-native-firebase/messaging");
-        return module.default;
-    } catch (error) {
-        console.warn("Notifications: failed to load @react-native-firebase/messaging", error);
+        return typeof module.default === "function" ? module.default : undefined;
+    } catch {
+        // Firebase is not installed in this app
         return undefined;
     }
 }
