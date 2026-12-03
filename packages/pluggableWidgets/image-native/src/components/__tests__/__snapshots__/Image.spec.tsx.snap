@@ -1116,6 +1116,16 @@ exports[`Widget Dynamic Image renders the structure as a background image with a
 exports[`Widget Dynamic Image renders the structure inside a modal 1`] = `
 [
   <View
+    pointerEvents="none"
+    style={
+      {
+        "aspectRatio": 2,
+        "maxWidth": 2222,
+        "width": "100%",
+      }
+    }
+  />,
+  <View
     accessibilityRole="image"
     accessibilityState={
       {
@@ -2584,6 +2594,16 @@ exports[`Widget Static Image SVG renders the structure as a background image wit
 exports[`Widget Static Image SVG renders the structure inside a modal 1`] = `
 [
   <View
+    pointerEvents="none"
+    style={
+      {
+        "aspectRatio": 1,
+        "maxWidth": 15,
+        "width": "100%",
+      }
+    }
+  />,
+  <View
     accessibilityRole="image"
     accessibilityState={
       {
@@ -3501,6 +3521,16 @@ exports[`Widget Static Image renders the structure as a background image with a 
 
 exports[`Widget Static Image renders the structure inside a modal 1`] = `
 [
+  <View
+    pointerEvents="none"
+    style={
+      {
+        "aspectRatio": 2,
+        "maxWidth": 2222,
+        "width": "100%",
+      }
+    }
+  />,
   <View
     accessibilityRole="image"
     accessibilityState={
