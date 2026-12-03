@@ -20,8 +20,13 @@ export async function HasNotificationPermission(): Promise<boolean> {
     // Documentation https://github.com/marcocrupi/react-native-notify-kit
     const allowedAuthorizationStatuses = [AuthorizationStatus.AUTHORIZED, AuthorizationStatus.PROVISIONAL];
 
-    const settings = await notifee.getNotificationSettings();
-    return allowedAuthorizationStatuses.includes(settings.authorizationStatus);
+    try {
+        const settings = await notifee.getNotificationSettings();
+        return allowedAuthorizationStatuses.includes(settings.authorizationStatus);
+    } catch (error) {
+        console.error("Failed to check notification permission", error);
+        return false;
+    }
 
     // END USER CODE
 }
