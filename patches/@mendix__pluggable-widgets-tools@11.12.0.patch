@@ -74,7 +74,7 @@ index d45c737bf32cb1029249fdc069b3df3f832d1ab4..9f5ae6f6adf3e41220d897ba1aa074c7
  }
  
 diff --git a/configs/rollup.config.native.mjs b/configs/rollup.config.native.mjs
-index 62c5c82ddbd628e5d22709660f26e82855ddfceb..927c8e729238f8cb2971b752c2ccace3d9464606 100644
+index 62c5c82ddbd628e5d22709660f26e82855ddfceb..cac43ff8f86e47e6264d9df623ea8225addadbb9 100644
 --- a/configs/rollup.config.native.mjs
 +++ b/configs/rollup.config.native.mjs
 @@ -52,9 +52,10 @@ const nativeExternal = [
@@ -90,7 +90,7 @@ index 62c5c82ddbd628e5d22709660f26e82855ddfceb..927c8e729238f8cb2971b752c2ccace3
      /^@?react-navigation($|\/)/,
      /^react-native-safe-area-context($|\/)/,
      /^@d11\/react-native-fast-image($|\/)/
-@@ -222,7 +222,7 @@ export default async args => {
+@@ -222,7 +223,7 @@ export default async args => {
                    })
                  : null,
              image(),
@@ -100,7 +100,7 @@ index 62c5c82ddbd628e5d22709660f26e82855ddfceb..927c8e729238f8cb2971b752c2ccace3
              // In case of a regular build is it is on `writeBundle` of the last config we define
              // (since rollup processes configs sequentially). But in watch mode rollup re-bundles only
 diff --git a/test-config/jest.native.config.js b/test-config/jest.native.config.js
-index 9424f7f802a4ca7843d536d4d46c67375e73f67f..af13d476c202d712cab51e5a83be9d2183fc1008 100644
+index 9424f7f802a4ca7843d536d4d46c67375e73f67f..08831a82a79fef434827f5feaf0e70533dc01617 100644
 --- a/test-config/jest.native.config.js
 +++ b/test-config/jest.native.config.js
 @@ -16,8 +16,9 @@ module.exports = {
@@ -108,7 +108,7 @@ index 9424f7f802a4ca7843d536d4d46c67375e73f67f..af13d476c202d712cab51e5a83be9d21
      ],
      testMatch: ["<rootDir>/**/*.spec.{js,jsx,ts,tsx}"],
 -    transformIgnorePatterns: ["node_modules/(?!(.*react-native.*|victory-)/)"],
-+    transformIgnorePatterns: ["node_modules/(?!(.*react-native.*|victory-|@shopify/flash-list)/)"],
++    transformIgnorePatterns: ["node_modules/(?!(.*react-native.*|victory-|(\\.pnpm/)?(d3-[a-z-]+|internmap)(@[^/]+)?|@shopify/flash-list)/)"],
      transform: {
 +        "^.+\\.(ttf|otf|woff2?|eot)$": require.resolve("react-native/jest/assetFileTransformer.js"),
          "^.+\\.tsx?$": [
