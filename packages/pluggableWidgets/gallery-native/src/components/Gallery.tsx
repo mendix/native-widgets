@@ -6,11 +6,13 @@ import {
     View,
     ViewProps,
     Platform,
+    RefreshControl,
+    ScrollView,
     TouchableOpacity,
     useWindowDimensions
 } from "react-native";
 import { ObjectItem, DynamicValue } from "mendix";
-import { useDeviceMetrics } from "@mendix/piw-native-utils-internal";
+import DeviceInfo from "react-native-device-info";
 import { GalleryStyle } from "../ui/Styles";
 import { HorizontalItemSizingEnum, PaginationEnum, ScrollDirectionEnum } from "../../typings/GalleryProps";
 import { isAvailable } from "@mendix/piw-utils-internal";
@@ -39,9 +41,8 @@ export interface GalleryProps<T extends ObjectItem> {
 }
 
 export const Gallery = <T extends ObjectItem>(props: GalleryProps<T>): ReactElement => {
-    const { isTablet } = useDeviceMetrics();
     const isScrollDirectionVertical = props.scrollDirection === "vertical";
-    const numColumns = isTablet ? props.tabletColumns : props.phoneColumns;
+    const numColumns = DeviceInfo.isTablet() ? props.tabletColumns : props.phoneColumns;
     const firstItemId = props.items?.[0]?.id;
     const lastItemId = props.items?.[props.items.length - 1]?.id;
     const { name, style, itemRenderer } = props;
@@ -155,10 +156,32 @@ export const Gallery = <T extends ObjectItem>(props: GalleryProps<T>): ReactElem
         props.loadMoreItems
     ]);
 
-    const renderEmptyPlaceholder = useMemo(
-        (): ReactElement => <View style={props.style.emptyPlaceholder}>{props.emptyPlaceholder}</View>,
-        [props.style.emptyPlaceholder, props.emptyPlaceholder]
-    );
+    const renderEmptyPlaceholder = useMemo((): ReactElement => {
+        const placeholder = <View style={props.style.emptyPlaceholder}>{props.emptyPlaceholder}</View>;
+        // Without items FlashList is not rendered, so wrap the placeholder in a scroll container
+        // to keep pull-to-refresh available on an empty gallery.
+        if (isScrollDirectionVertical && props.pullDown) {
+            return (
+                <ScrollView
+                    testID={`${name}-empty-placeholder`}
+                    contentContainerStyle={{ flexGrow: 1 }}
+                    refreshControl={
+                        <RefreshControl refreshing={!!props.pullDownIsExecuting} onRefresh={props.pullDown} />
+                    }
+                >
+                    {placeholder}
+                </ScrollView>
+            );
+        }
+        return placeholder;
+    }, [
+        props.style.emptyPlaceholder,
+        props.emptyPlaceholder,
+        isScrollDirectionVertical,
+        props.pullDown,
+        props.pullDownIsExecuting,
+        name
+    ]);
 
     const onContentSizeChange = useCallback((_width: number, height: number): void => {
         if (height > 0) {

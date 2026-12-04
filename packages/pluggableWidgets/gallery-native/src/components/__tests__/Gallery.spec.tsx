@@ -3,9 +3,7 @@ import { ObjectItem, GUID, DynamicValue, ValueStatus } from "mendix";
 import { render, fireEvent, act } from "@testing-library/react-native";
 import { Gallery, GalleryProps } from "../Gallery";
 
-jest.mock("@mendix/piw-native-utils-internal", () => ({
-    useDeviceMetrics: () => ({ isTablet: false })
-}));
+jest.mock("react-native-device-info", () => ({ isTablet: jest.fn().mockReturnValue(false) }));
 jest.mock("@shopify/flash-list"); // Mocking FlashList API because it causes issues with the test renderer
 
 const itemWrapperFunction =
@@ -161,6 +159,29 @@ describe("Gallery", () => {
             expect(galleryFlatList).toBeDefined();
 
             const { refreshControl } = galleryFlatList.props;
+            await act(async () => {
+                refreshControl.props.onRefresh();
+            });
+            expect(pullDown).toHaveBeenCalledTimes(1);
+        });
+
+        it("triggers pull down action when list is empty", async () => {
+            const pullDown = jest.fn();
+            const galleryComponent = render(
+                <Gallery
+                    {...defaultProps}
+                    scrollDirection="vertical"
+                    items={[]}
+                    hasMoreItems={false}
+                    emptyPlaceholder={<Text>Empty list...</Text>}
+                    pullDown={pullDown}
+                    pullDownIsExecuting={false}
+                />
+            );
+            const emptyPlaceholder = galleryComponent.getByTestId("gallery-test-empty-placeholder");
+            expect(galleryComponent.getByText("Empty list...")).toBeDefined();
+
+            const { refreshControl } = emptyPlaceholder.props;
             await act(async () => {
                 refreshControl.props.onRefresh();
             });
