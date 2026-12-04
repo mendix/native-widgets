@@ -1,11 +1,37 @@
-import { VictoryChartProps } from "victory-chart";
-import { VictoryAxisCommonProps, VictoryCommonProps } from "victory-core";
-import { VictoryLineProps } from "victory-line";
-import { VictoryScatterProps } from "victory-scatter";
-
 import { LineChartAxisStyle, LineChartGridStyle, LineChartLineStyle } from "../ui/Styles";
+import { Padding } from "./ChartModel";
 
-export function mapToGridStyle(gridStyle?: LineChartGridStyle): VictoryChartProps["style"] {
+export interface StrokeProps {
+    stroke?: string;
+    strokeDasharray?: string;
+    strokeWidth?: number;
+}
+
+export interface GridStyleProps {
+    background: { fill?: string };
+}
+
+export interface AxisStyleProps {
+    axis: StrokeProps;
+    grid: StrokeProps;
+    tickLabels: {
+        fill?: string;
+        fontFamily?: string;
+        fontSize?: number;
+        fontStyle?: "normal" | "italic";
+        fontWeight?: LineChartAxisStyle<"X">["fontWeight"];
+    };
+}
+
+export interface LineStyleProps {
+    data: StrokeProps & { strokeLinecap?: "flat" | "round" };
+}
+
+export interface MarkerStyleProps {
+    data: { fill?: string; stroke?: string; strokeWidth?: number };
+}
+
+export function mapToGridStyle(gridStyle?: LineChartGridStyle): GridStyleProps {
     return {
         background: {
             fill: gridStyle?.backgroundColor
@@ -16,7 +42,7 @@ export function mapToGridStyle(gridStyle?: LineChartGridStyle): VictoryChartProp
 export function mapToAxisStyle<T extends "X" | "Y">(
     gridStyle?: LineChartGridStyle,
     axisStyle?: LineChartAxisStyle<T>
-): VictoryAxisCommonProps["style"] {
+): AxisStyleProps {
     return {
         axis: {
             stroke: axisStyle?.lineColor,
@@ -38,7 +64,7 @@ export function mapToAxisStyle<T extends "X" | "Y">(
     };
 }
 
-export function mapToLineStyle(lineStyle: LineChartLineStyle["line"]): VictoryLineProps["style"] {
+export function mapToLineStyle(lineStyle: LineChartLineStyle["line"]): LineStyleProps {
     return {
         data: {
             stroke: lineStyle?.lineColor,
@@ -48,7 +74,7 @@ export function mapToLineStyle(lineStyle: LineChartLineStyle["line"]): VictoryLi
         }
     };
 }
-export function mapToMarkerStyle(markersStyle: LineChartLineStyle["markers"]): VictoryScatterProps["style"] {
+export function mapToMarkerStyle(markersStyle: LineChartLineStyle["markers"]): MarkerStyleProps {
     return {
         data: {
             fill: markersStyle?.backgroundColor,
@@ -58,7 +84,7 @@ export function mapToMarkerStyle(markersStyle: LineChartLineStyle["markers"]): V
     };
 }
 
-export function aggregateGridPadding(gridStyle?: LineChartGridStyle): VictoryCommonProps["padding"] {
+export function aggregateGridPadding(gridStyle?: LineChartGridStyle): Partial<Padding> | undefined {
     if (!gridStyle) {
         return;
     }

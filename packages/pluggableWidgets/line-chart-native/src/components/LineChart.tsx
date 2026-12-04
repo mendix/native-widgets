@@ -1,12 +1,13 @@
 import { ReactElement, useMemo, useCallback, useState } from "react";
 import { View, LayoutChangeEvent, Text } from "react-native";
-import { InterpolationPropType } from "victory-core";
-import { VictoryChart, VictoryLine, VictoryGroup, VictoryScatter, VictoryAxis } from "victory-native";
 
 import { extractStyles } from "@mendix/pluggable-widgets-tools";
 
 import { Legend } from "./Legend";
+import { SvgChartSeries, SvgLineChart } from "./SvgLineChart";
 import { LineChartStyle } from "../ui/Styles";
+import { AxisKind, Interpolation, buildChartModel } from "../utils/ChartModel";
+import { DEFAULT_MARKER_SIZE, symbolExtent } from "../utils/MarkerSymbols";
 import {
     mapToAxisStyle,
     mapToGridStyle,
@@ -14,6 +15,9 @@ import {
     mapToMarkerStyle,
     aggregateGridPadding
 } from "../utils/StyleUtils";
+
+// Victory's default padding when the grid style defines none.
+const DEFAULT_PADDING = 50;
 
 export interface LineChartProps {
     name: string;
@@ -29,7 +33,7 @@ export interface LineChartSeries {
     dataPoints: LineChartDataPoints;
     xFormatter?: (xValue: number | Date) => string;
     yFormatter?: (yValue: number | Date) => string;
-    interpolation: InterpolationPropType;
+    interpolation: Interpolation;
     name?: string;
     lineStyle: "line" | "lineWithMarkers" | "custom";
     customLineStyle?: string;
@@ -87,13 +91,14 @@ export function LineChart(props: LineChartProps): ReactElement | null {
         return result.colors;
     }, [lines, style]);
 
-    const chartLines = useMemo(() => {
+    // Per-series drawing options (colour, line style, markers). Independent of the chart size.
+    const seriesOptions = useMemo(() => {
         if (!dataTypesResult || dataTypesResult instanceof Error) {
             return null;
         }
 
         return lines.map((series, index) => {
-            const { dataPoints, interpolation, lineStyle, customLineStyle } = series;
+            const { lineStyle, customLineStyle } = series;
 
             const seriesStyle =
                 style.lines?.customLineStyles && customLineStyle
@@ -111,32 +116,32 @@ export function LineChart(props: LineChartProps): ReactElement | null {
                 );
             }
 
-            const markers =
+            const showMarkers =
                 lineStyle === "lineWithMarkers" ||
-                (lineStyle === "custom" && seriesStyle?.markers?.display && seriesStyle.markers.display !== "false") ? (
-                    <VictoryScatter
-                        data={dataPoints}
-                        style={mapToMarkerStyle(seriesStyle?.markers)}
-                        size={seriesStyle?.markers?.size}
-                        symbol={seriesStyle?.markers?.symbol}
-                    />
-                ) : undefined;
+                (lineStyle === "custom" && seriesStyle?.markers?.display && seriesStyle.markers.display !== "false");
 
-            return (
-                <VictoryGroup key={index}>
-                    {markers && seriesStyle?.markers?.display === "underneath" ? markers : null}
-                    <VictoryLine
-                        style={mapToLineStyle(seriesStyle?.line)}
-                        data={dataPoints}
-                        interpolation={interpolation}
-                    />
-                    {markers && (!seriesStyle?.markers?.display || seriesStyle?.markers?.display !== "underneath")
-                        ? markers
-                        : null}
-                </VictoryGroup>
-            );
+            const markerStyle = mapToMarkerStyle(seriesStyle?.markers).data;
+            const markerSymbol = seriesStyle?.markers?.symbol ?? ("circle" as const);
+            const markerSize = seriesStyle?.markers?.size;
+
+            return {
+                color: normalizedLineColors[index],
+                lineStyle: mapToLineStyle(seriesStyle?.line).data,
+                marker: showMarkers
+                    ? {
+                          symbol: markerSymbol,
+                          size: markerSize,
+                          style: markerStyle,
+                          underneath: displayMarker === "underneath",
+                          // reach from the marker centre: the symbol itself plus half of its border (drawn only with a border colour)
+                          extent:
+                              symbolExtent(markerSymbol, markerSize ?? DEFAULT_MARKER_SIZE) +
+                              (markerStyle.stroke ? (markerStyle.strokeWidth ?? 1) / 2 : 0)
+                      }
+                    : undefined
+            };
         });
-    }, [dataTypesResult, lines, style, warningMessagePrefix]);
+    }, [dataTypesResult, lines, style, normalizedLineColors, warningMessagePrefix]);
 
     const [firstSeries] = lines;
 
@@ -195,6 +200,57 @@ export function LineChart(props: LineChartProps): ReactElement | null {
         [setChartDimensions]
     );
 
+    // Geometry (scales, ticks, paths) only depends on data, grid padding and size, not on colours or line styles.
+    const model = useMemo(() => {
+        if (!seriesOptions || !chartDimensions?.width || !chartDimensions.height || dataTypesResult instanceof Error) {
+            return null;
+        }
+
+        const padding = aggregateGridPadding(style.grid);
+        const kindOf = (dataType?: string): AxisKind =>
+            dataType === undefined || dataType === "number" ? "number" : "time";
+
+        return buildChartModel({
+            width: chartDimensions.width,
+            height: chartDimensions.height,
+            padding: {
+                top: padding?.top ?? DEFAULT_PADDING,
+                right: padding?.right ?? DEFAULT_PADDING,
+                bottom: padding?.bottom ?? DEFAULT_PADDING,
+                left: padding?.left ?? DEFAULT_PADDING
+            },
+            xKind: kindOf(dataTypesResult?.x),
+            yKind: kindOf(dataTypesResult?.y),
+            series: lines.map((series, index) => ({
+                dataPoints: series.dataPoints,
+                interpolation: series.interpolation,
+                markers: seriesOptions[index].marker !== undefined,
+                markerExtent: seriesOptions[index].marker?.extent
+            })),
+            xFormatter: firstSeries?.xFormatter,
+            yFormatter: firstSeries?.yFormatter,
+            xFontSize: style.xAxis?.fontSize,
+            yFontSize: style.yAxis?.fontSize
+        });
+    }, [seriesOptions, chartDimensions, dataTypesResult, style.grid, style.xAxis, style.yAxis, lines, firstSeries]);
+
+    const svgSeries: SvgChartSeries[] | null = useMemo(
+        () =>
+            model && seriesOptions
+                ? model.series.map((modelSeries, index) => ({ ...modelSeries, ...seriesOptions[index] }))
+                : null,
+        [model, seriesOptions]
+    );
+
+    const chartStyles = useMemo(
+        () => ({
+            grid: mapToGridStyle(style.grid),
+            x: mapToAxisStyle(style.grid, style.xAxis),
+            y: mapToAxisStyle(style.grid, style.yAxis)
+        }),
+        [style.grid, style.xAxis, style.yAxis]
+    );
+
     return (
         <View style={style.container} testID={props.name}>
             {dataTypesResult instanceof Error ? (
@@ -211,38 +267,16 @@ export function LineChart(props: LineChartProps): ReactElement | null {
                                 : null}
 
                             <View onLayout={updateChartDimensions} style={{ flex: 1 }}>
-                                {chartDimensions ? (
-                                    <VictoryChart
-                                        height={chartDimensions.height}
+                                {chartDimensions?.width && chartDimensions.height && model && svgSeries ? (
+                                    <SvgLineChart
                                         width={chartDimensions.width}
-                                        padding={aggregateGridPadding(style.grid)}
-                                        scale={
-                                            dataTypesResult
-                                                ? {
-                                                      x: dataTypesResult.x === "number" ? "linear" : "time",
-                                                      y: dataTypesResult.y === "number" ? "linear" : "time"
-                                                  }
-                                                : undefined
-                                        }
-                                        style={mapToGridStyle(style.grid)}
-                                    >
-                                        <VictoryAxis
-                                            style={mapToAxisStyle(style.grid, style.xAxis)}
-                                            orientation={"bottom"}
-                                            {...(firstSeries?.xFormatter
-                                                ? { tickFormat: firstSeries.xFormatter }
-                                                : undefined)}
-                                        />
-                                        <VictoryAxis
-                                            dependentAxis
-                                            style={mapToAxisStyle(style.grid, style.yAxis)}
-                                            orientation={"left"}
-                                            {...(firstSeries.yFormatter
-                                                ? { tickFormat: firstSeries.yFormatter }
-                                                : undefined)}
-                                        />
-                                        <VictoryGroup colorScale={normalizedLineColors}>{chartLines}</VictoryGroup>
-                                    </VictoryChart>
+                                        height={chartDimensions.height}
+                                        model={model}
+                                        gridStyle={chartStyles.grid}
+                                        xAxisStyle={chartStyles.x}
+                                        yAxisStyle={chartStyles.y}
+                                        series={svgSeries}
+                                    />
                                 ) : null}
                             </View>
 
