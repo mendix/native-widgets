@@ -3,6 +3,9 @@
     "baseUrl": "./",
     "include": ["./src", "./typings"],
     "compilerOptions": {
-        "typeRoots": ["node_modules/@types", "../../../node_modules/@types"]
+        "typeRoots": ["node_modules/@types", "../../../node_modules/@types"],
+        "paths": {
+            "react-native-nitro-geolocation": ["./typings/react-native-nitro-geolocation.d.ts"]
+        }
     }
 }
