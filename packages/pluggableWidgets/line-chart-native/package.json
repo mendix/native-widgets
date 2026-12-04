@@ -20,9 +20,13 @@
   },
   "dependencies": {
     "@mendix/piw-utils-internal": "*",
-    "victory-native": "36.9.2"
+    "d3-scale": "4.0.2",
+    "d3-shape": "3.2.0",
+    "react-native-svg": "15.15.4"
   },
   "devDependencies": {
-    "@mendix/pluggable-widgets-tools": "*"
+    "@mendix/pluggable-widgets-tools": "*",
+    "@types/d3-scale": "4.0.9",
+    "@types/d3-shape": "3.2.0"
   }
 }
