@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+-   We replaced the unmaintained `react-native-geocoder` with `react-native-nitro-geolocation` for resolving marker addresses to coordinates.
+
 ## [5.2.1] - 2026-9-2
 
 ### Changed
