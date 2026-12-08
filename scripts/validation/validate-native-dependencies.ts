@@ -11,7 +11,7 @@ import * as fg from "fast-glob";
  * which forces customers to rebuild their mobile apps.
  *
  * How it works:
- * - Compares package.json dependencies against parent commit (HEAD^)
+ * - Compares package.json dependencies against the parent commit (HEAD in the commit-msg hook, HEAD^ in CI)
  * - For any NEW dependencies, checks if they contain native code
  * - Warns if the new dependency has ios/android folders
  *
@@ -42,7 +42,10 @@ async function validateNativeDependencies(): Promise<void> {
 
     // In commit-msg hook: read from file path passed as argument
     const commitMsgFile = process.argv[2];
-    if (commitMsgFile && existsSync(commitMsgFile)) {
+    const isCommitMsgHook = Boolean(commitMsgFile && existsSync(commitMsgFile));
+    // In the commit-msg hook the new commit does not exist yet, so HEAD is its parent. In CI, HEAD is the commit itself.
+    const baseRef = isCommitMsgHook ? "HEAD" : "HEAD^";
+    if (isCommitMsgHook) {
         const commitMessage = readFileSync(commitMsgFile, "utf-8");
         isApproved = commitMessage.includes("NATIVE_DEPENDENCY_APPROVED");
     } else {
@@ -99,12 +102,12 @@ async function validateNativeDependencies(): Promise<void> {
                 ...currentPackageJson.peerDependencies
             };
 
-            // Get previous package.json from git (HEAD^)
+            // Get previous package.json from git (parent of the commit being validated)
             let previousDeps: Record<string, string> = {};
             try {
                 // Git always uses forward slashes, even on Windows
                 const relativePath = join("packages/pluggableWidgets", widget, "package.json").replace(/\\/g, "/");
-                const previousContent = execSync(`git show HEAD^:${relativePath}`, {
+                const previousContent = execSync(`git show ${baseRef}:${relativePath}`, {
                     encoding: "utf-8",
                     stdio: ["pipe", "pipe", "ignore"]
                 });
@@ -174,7 +177,8 @@ async function hasNativeCode(dir: string): Promise<boolean> {
     try {
         const files = await fg.default(["**/{android,ios}/*", "**/*.podspec"], {
             cwd: dir,
-            ignore: ["**/example*/**", "**/__tests__/**", "**/docs/**", "**/.github/**"],
+            // Nested node_modules belong to other packages (e.g. symlinked deps of workspace packages), not to this one
+            ignore: ["**/node_modules/**", "**/example*/**", "**/__tests__/**", "**/docs/**", "**/.github/**"],
             caseSensitiveMatch: false
         });
         return files.length > 0;
