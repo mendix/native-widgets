@@ -1,3 +1,5 @@
+import DeviceInfo from "react-native-device-info";
+
 export interface DeviceMetrics {
     // Sync properties (used by widgets)
     hasNotch: boolean;
@@ -28,10 +30,6 @@ export interface DeviceMetrics {
 }
 
 export function useDeviceMetrics(): DeviceMetrics {
-    // Lazy import - only loads react-native-device-info when this function is called
-    // This prevents the module from being bundled during widget build
-    const DeviceInfo = require("react-native-device-info").default;
-
     return {
         // Sync properties for immediate use (widgets)
         hasNotch: DeviceInfo.hasNotch(),
