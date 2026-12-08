@@ -6,7 +6,7 @@
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
 import { Big } from "big.js";
-import { useDeviceMetrics } from "@mendix/piw-native-utils-internal";
+import { useDeviceMetrics } from "@mendix/piw-native-utils-internal/dist/deviceMetrics";
 import { getLocales, getCountry, getTimeZone, uses24HourClock } from "react-native-localize";
 
 // BEGIN EXTRA CODE
