@@ -2,6 +2,8 @@ import { Maps, Props } from "../Maps";
 import { render, act } from "@testing-library/react-native";
 import { dynamicValue } from "@mendix/piw-utils-internal";
 import { Big } from "big.js";
+import { Marker } from "react-native-maps";
+import { geocode } from "react-native-nitro-geolocation";
 
 // Mock react-native-maps
 // Without this, the Maps component renders only an empty AIRMap component without markers
@@ -42,10 +44,18 @@ jest.mock("react-native-maps", () => {
     };
 });
 
+// Nitro modules load their native implementation on import, which is not available in Jest
+jest.mock("react-native-nitro-geolocation", () => ({
+    geocode: jest.fn(() => Promise.resolve([]))
+}));
+
+const mockGeocode = geocode as jest.MockedFunction<typeof geocode>;
+
 describe("<Maps />", () => {
     let defaultProps: Props;
 
     beforeEach(() => {
+        mockGeocode.mockClear();
         defaultProps = {
             name: "maps-test",
             style: [],
@@ -88,5 +98,34 @@ describe("<Maps />", () => {
         });
 
         expect(component.toJSON()).toMatchSnapshot();
+    });
+
+    it("places a marker defined by an address at the geocoded coordinates", async () => {
+        mockGeocode.mockResolvedValueOnce([
+            { latitude: 52.3731, longitude: 4.8926 },
+            { latitude: 1, longitude: 1 }
+        ]);
+        defaultProps.markers = [
+            {
+                locationType: "address",
+                address: dynamicValue("Dam, Amsterdam", false),
+                iconSize: 1,
+                iconColor: "red"
+            }
+        ];
+
+        const component = render(<Maps {...defaultProps} />);
+
+        await act(async () => {
+            await new Promise(resolve => setTimeout(resolve, 0));
+        });
+
+        expect(mockGeocode).toHaveBeenCalledTimes(1);
+        expect(mockGeocode).toHaveBeenCalledWith("Dam, Amsterdam");
+        // The first result is used
+        expect(component.UNSAFE_getByType(Marker).props.coordinate).toEqual({
+            latitude: 52.3731,
+            longitude: 4.8926
+        });
     });
 });
