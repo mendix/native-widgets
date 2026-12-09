@@ -17,7 +17,7 @@ sed -i -- "s=\$JAVA_HOME=$JAVA_PATH=g" project/m2ee-native.yml
 mkdir -p var/log var/opt/m2ee var/run bin tmp
 # Clone m2ee-tools only if not cached
 if [ ! -d tmp/m2ee ]; then
-  git clone https://github.com/KevinVlaanderen/m2ee-tools.git tmp/m2ee
+  git clone https://github.com/mendix/m2ee-tools.git tmp/m2ee
 fi
 mv tmp/m2ee/src/* var/opt/m2ee
 chmod a=rwx var/log/ var/run/
