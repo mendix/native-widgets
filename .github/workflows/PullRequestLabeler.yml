@@ -1,12 +1,18 @@
 name: "Pull Request Labeler"
 on:
-  - pull_request_target
+  - pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   triage:
+    # Fork PRs get a read-only token, so skip them; a skipped job still passes the required check.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@69da01b8e0929f147b8943611bee75ee4175a49e # v3.0.2
         with:
-          repo-token: ${{ secrets.GH_PAT }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
           configuration-path: ".github/configs/labeler.yml"
