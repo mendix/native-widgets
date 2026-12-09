@@ -131,7 +131,10 @@ async function hasNativeCode(dir) {
         ["**/{android,ios}/*", "**/*.podspec"],
         {
             cwd: dir,
-            ignore: ["**/example*/**", "**/__tests__/**", "**/docs/**", "**/.github/**"],
+            // Ignore nested node_modules: a package is native only by its own android/ios code. Workspace packages
+            // (e.g. @mendix/piw-native-utils-internal) have a local node_modules with symlinked native deps, which
+            // would otherwise mark the private package itself as a native dependency.
+            ignore: ["**/node_modules/**", "**/example*/**", "**/__tests__/**", "**/docs/**", "**/.github/**"],
             caseSensitiveMatch: false
         }
     )).length > 0;
@@ -185,12 +188,26 @@ export async function copyJsModule(moduleSourcePath, to) {
         actualSourcePath = realpathSync(moduleSourcePath);
     }
 
+    // Private (workspace) packages resolve to their source folder, which also holds src/ and a local node_modules
+    // with (dev)dependencies. Copy only what would be published: package.json, README/LICENSE and "files" (default dist).
+    const publishedEntries = await getPrivatePackagePublishedEntries(actualSourcePath);
+
     try {
         cpSync(actualSourcePath, to, {
             recursive: true,
             dereference: true, // Follow symlinks and copy the actual files
             filter: (src, dest) => {
                 const relativePath = src.replace(actualSourcePath, "").replace(/^[\\/]/, "");
+
+                if (publishedEntries && relativePath) {
+                    const topLevelEntry = relativePath.split(/[\\/]/)[0];
+                    if (
+                        !publishedEntries.includes(topLevelEntry) &&
+                        !/^(readme|license|licence)/i.test(topLevelEntry)
+                    ) {
+                        return false;
+                    }
+                }
 
                 // Skip certain directories
                 if (
@@ -220,6 +237,19 @@ export async function copyJsModule(moduleSourcePath, to) {
         }
         throw error;
     }
+}
+
+async function getPrivatePackagePublishedEntries(packagePath) {
+    const packageJsonPath = join(packagePath, "package.json");
+    if (!existsSync(packageJsonPath)) {
+        return undefined;
+    }
+    const packageJson = await fsExtra.readJson(packageJsonPath);
+    if (!packageJson.private) {
+        return undefined;
+    }
+    const files = packageJson.files ?? ["dist"];
+    return ["package.json", ...files.map(file => file.replace(/^\.\//, "").split("/")[0])];
 }
 
 function getModuleName(modulePath) {
