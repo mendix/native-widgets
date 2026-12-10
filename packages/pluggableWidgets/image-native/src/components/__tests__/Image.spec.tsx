@@ -5,6 +5,8 @@ import { Style } from "@mendix/piw-native-utils-internal";
 import { Image } from "../../Image";
 import { actionValue, dynamicValue } from "@mendix/piw-utils-internal";
 import { ImageProps } from "../../../typings/ImageProps";
+import { clearImageCaches, getImageDimensions } from "../../utils/imageUtils";
+import { ReactTestRendererJSON } from "react-test-renderer";
 import { parse, SvgAst } from "react-native-svg";
 import svgXml from "./svgXml";
 import { GlyphIcon } from "../fonts/font";
@@ -51,6 +53,13 @@ jest.mock("../../utils/imageUtils", () => {
             }
 
             return actual.getImageDimensions(source);
+        }),
+        getKnownImageDimensions: jest.fn(source => {
+            if (source?.type === "staticImage") {
+                return actual.toDimensions(2222, 1111);
+            }
+
+            return actual.getKnownImageDimensions(source);
         })
     };
 });
@@ -129,6 +138,7 @@ const onLayoutEventData = {
 describe("Widget", () => {
     let imageProps: ImageProps<Style>;
     beforeEach(() => {
+        clearImageCaches();
         imageProps = {
             name: "Image1",
             accessible: "yes",
@@ -677,6 +687,85 @@ describe("Widget", () => {
                 fireEvent.press(await findByImageTestId(image, imageProps.name, "ImageSmallPressable"));
                 expect(imageProps.onClick?.execute).toHaveBeenCalledTimes(1);
             });
+        });
+    });
+
+    describe("In a list", () => {
+        const remoteImage = (uri: string): ImageProps<Style>["imageObject"] =>
+            dynamicValue<NativeImage>({ name: "image.png", uri });
+        const pressableOf = (image: RenderAPI): ReturnType<RenderAPI["getByTestId"]> =>
+            image.getByTestId(getImageTestId(imageProps.name, "ImageSmallPressable"));
+
+        it("renders a static image with a custom size at its final size in the first render", () => {
+            const image = render(
+                <Image {...imageProps} widthUnit="points" customWidth={100} heightUnit="points" customHeight={100} />
+            );
+
+            // No waiting for effects or layout: the list item has its final height right away
+            expect(pressableOf(image).props.onLayout).toBeUndefined();
+            expect(image.getByTestId(getImageTestId(imageProps.name, "Image"))).toBeTruthy();
+        });
+
+        it("renders an image that was loaded before without loading its size again", async () => {
+            const uri = "https://example.com/remounted.png";
+            const first = render(<Image {...imageProps} imageObject={remoteImage(uri)} />);
+            await flushMicrotasksQueue();
+            first.unmount();
+            const loadCount = (getImageDimensions as jest.Mock).mock.calls.length;
+
+            const second = render(<Image {...imageProps} imageObject={remoteImage(uri)} />);
+
+            // Available in the first render, so the list item does not grow after mounting
+            expect(pressableOf(second)).toBeTruthy();
+            await flushMicrotasksQueue();
+            expect((getImageDimensions as jest.Mock).mock.calls).toHaveLength(loadCount);
+        });
+
+        it("reserves the expected space while the image is measured", async () => {
+            const image = render(
+                <Image {...imageProps} imageObject={remoteImage("https://example.com/reserve.png")} />
+            );
+            await flushMicrotasksQueue();
+
+            const [reservedSpace] = image.toJSON() as ReactTestRendererJSON[];
+            expect(reservedSpace.props.style).toEqual({ width: "100%", maxWidth: 2222, aspectRatio: 2 });
+
+            await fireLayout(image, imageProps.name, "ImageSmallPressable");
+            expect(image.toJSON()).not.toBeInstanceOf(Array);
+        });
+
+        it("measures again when a recycled item shows a different image", async () => {
+            const image = render(<Image {...imageProps} imageObject={remoteImage("https://example.com/first.png")} />);
+            await flushMicrotasksQueue();
+            await fireLayout(image, imageProps.name, "ImageSmallPressable");
+            expect(pressableOf(image).props.onLayout).toBeUndefined();
+
+            image.rerender(<Image {...imageProps} imageObject={remoteImage("https://example.com/second.png")} />);
+            await flushMicrotasksQueue();
+
+            expect(image.getByTestId(getImageTestId(imageProps.name, "ImageMeasure")).props.onLayout).toBeInstanceOf(
+                Function
+            );
+        });
+
+        it("renders the next item at its final size once an earlier item was measured", async () => {
+            const first = render(<Image {...imageProps} />);
+            fireEvent(pressableOf(first), "layout", { nativeEvent: { layout: { width: 300, height: 150 } } });
+            const finalStyle = (first.toJSON() as ReactTestRendererJSON).props.style;
+            first.unmount();
+
+            const next = render(<Image {...imageProps} />);
+
+            // Visible at the final size in the first render, while the width is still verified by an empty view
+            const [measure, pressable] = next.toJSON() as ReactTestRendererJSON[];
+            expect(measure.props.testID).toBe(getImageTestId(imageProps.name, "ImageMeasure"));
+            expect(pressable.props.style).toEqual(finalStyle);
+
+            fireEvent(next.getByTestId(getImageTestId(imageProps.name, "ImageMeasure")), "layout", {
+                nativeEvent: { layout: { width: 300, height: 150 } }
+            });
+            await flushMicrotasksQueue();
+            expect((next.toJSON() as ReactTestRendererJSON).props.style).toEqual(finalStyle);
         });
     });
 

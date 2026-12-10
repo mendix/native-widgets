@@ -183,11 +183,17 @@ export const Gallery = <T extends ObjectItem>(props: GalleryProps<T>): ReactElem
         name
     ]);
 
-    const onContentSizeChange = useCallback((_width: number, height: number): void => {
-        if (height > 0) {
-            setContentHeight(height);
-        }
-    }, []);
+    const onContentSizeChange = useCallback(
+        (_width: number, height: number): void => {
+            if (height > 0) {
+                // The list area is capped at the window height, so once the content is taller than that, size changes
+                // (e.g. while scrolling through items of different heights) don't change the layout. Keeping the
+                // previous value then skips re-rendering the whole gallery.
+                setContentHeight(previous => (previous >= windowHeight && height >= windowHeight ? previous : height));
+            }
+        },
+        [windowHeight]
+    );
 
     const hasItems = props.items && props.items.length > 0;
 
@@ -230,6 +236,10 @@ export const Gallery = <T extends ObjectItem>(props: GalleryProps<T>): ReactElem
                         onEndReached={onEndReached}
                         onEndReachedThreshold={0.6}
                         scrollEventThrottle={50}
+                        // Enabled by default in FlashList v2: it shifts the scroll offset whenever an item above the
+                        // viewport changes height, e.g. while its image loads, which stops scrolling up. Items are
+                        // only appended to the end of a gallery, so keeping the visible content in place is not needed.
+                        maintainVisibleContentPosition={{ disabled: true }}
                         renderItem={renderItem}
                         style={listStyle}
                         nestedScrollEnabled
