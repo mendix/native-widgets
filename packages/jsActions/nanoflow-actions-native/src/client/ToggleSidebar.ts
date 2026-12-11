@@ -16,12 +16,19 @@
 export async function ToggleSidebar(): Promise<void> {
     // BEGIN USER CODE
 
-    mx.ui.toggleSidebar();
+    const isWeb = window && !(navigator && navigator.product === "ReactNative");
 
-    // Web platform
-    if (window && !(navigator && navigator.product === "ReactNative")) {
-        document.dispatchEvent(new CustomEvent("toggleSidebar"));
+    if (!isWeb) {
+        mx.ui.toggleSidebar();
+        return Promise.resolve();
     }
+
+    try {
+        mx.ui.toggleSidebar?.();
+    } catch {
+        // The React client throws NotImplementedError here; its sidebar listens for the event below instead
+    }
+    document.dispatchEvent(new CustomEvent("toggleSidebar"));
 
     return Promise.resolve();
 
