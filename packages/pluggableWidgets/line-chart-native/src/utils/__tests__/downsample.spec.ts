@@ -1,4 +1,4 @@
-import { isSortedAscending, lttb } from "../downsample";
+import { isSortedAscending, lttb, sortByX } from "../downsample";
 
 const series = (n: number): { xs: Float64Array; ys: Float64Array } => ({
     xs: Float64Array.from({ length: n }, (_, i) => i),
@@ -53,5 +53,48 @@ describe("isSortedAscending", () => {
     it("rejects descending values and NaN", () => {
         expect(isSortedAscending([1, 3, 2])).toBe(false);
         expect(isSortedAscending([1, NaN, 3])).toBe(false);
+    });
+});
+
+describe("sortByX", () => {
+    it("orders x ascending and carries y along", () => {
+        const { xs, ys } = sortByX([3, 1, 2], [30, 10, 20]);
+
+        expect(Array.from(xs)).toEqual([1, 2, 3]);
+        expect(Array.from(ys)).toEqual([10, 20, 30]);
+    });
+
+    it("keeps points with the same x in their original order", () => {
+        const { xs, ys } = sortByX([2, 1, 1, 1, 0], [50, 40, 30, 20, 10]);
+
+        expect(Array.from(xs)).toEqual([0, 1, 1, 1, 2]);
+        expect(Array.from(ys)).toEqual([10, 40, 30, 20, 50]);
+    });
+
+    it("puts points whose x is not a number last, in their original order", () => {
+        const { xs, ys } = sortByX([NaN, 2, NaN, 1], [1, 2, 3, 4]);
+
+        expect(xs[0]).toBe(1);
+        expect(xs[1]).toBe(2);
+        expect(Number.isNaN(xs[2]) && Number.isNaN(xs[3])).toBe(true);
+        expect(Array.from(ys)).toEqual([4, 2, 1, 3]);
+    });
+
+    it("does not change its input and handles empty and single-point series", () => {
+        const x = [2, 1];
+        const y = [20, 10];
+        sortByX(x, y);
+
+        expect(x).toEqual([2, 1]);
+        expect(y).toEqual([20, 10]);
+        expect(sortByX([], []).xs).toHaveLength(0);
+        expect(Array.from(sortByX([5], [6]).ys)).toEqual([6]);
+    });
+
+    it("gives a series that isSortedAscending accepts", () => {
+        const xs = Array.from({ length: 1000 }, (_, i) => (i * 7919) % 1000);
+        const { xs: sorted } = sortByX(xs, xs);
+
+        expect(isSortedAscending(sorted)).toBe(true);
     });
 });
