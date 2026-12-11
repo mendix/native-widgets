@@ -60,14 +60,45 @@ describe("buildChartModel", () => {
         model.yTicks.forEach(t => expect(t.label.startsWith("y")).toBe(true));
     });
 
-    it("leaves out the 0 tick on number axes, like Victory, but keeps it when it is the only one", () => {
-        const model = buildChartModel(
-            input({ series: [{ dataPoints: points(6), interpolation: "linear", markers: false }] })
-        );
+    describe('the "0" tick label', () => {
+        const zeroLabels = (model: ChartModel): { x: boolean; y: boolean } => ({
+            x: model.xTicks.some(t => t.label === "0"),
+            y: model.yTicks.some(t => t.label === "0")
+        });
+        const withPoints = (pts: ModelSeriesInput["dataPoints"]): ChartModel =>
+            buildChartModel(input({ series: [{ dataPoints: pts, interpolation: "linear", markers: false }] }));
 
-        expect(model.xTicks.map(t => t.label)).not.toContain("0");
-        expect(model.yTicks.map(t => t.label)).not.toContain("0");
-        expect(model.xTicks.map(t => t.label)).toContain("1");
+        it("is left out of both axes when they both start at 0, where the axes meet (as in the Victory baselines)", () => {
+            const model = withPoints(points(6));
+
+            expect(zeroLabels(model)).toEqual({ x: false, y: false });
+            expect(model.xTicks.map(t => t.label)).toContain("1");
+        });
+
+        it("is kept in the middle of a range that crosses zero, because nothing can overlap there", () => {
+            const model = withPoints(Array.from({ length: 11 }, (_, i) => ({ x: i - 5, y: (i - 5) * 4 })));
+
+            expect(zeroLabels(model)).toEqual({ x: true, y: true });
+        });
+
+        it("is kept at the top of a range of negative values", () => {
+            const model = withPoints(Array.from({ length: 6 }, (_, i) => ({ x: i - 5, y: -(5 - i) * 2 })));
+
+            expect(model.yTicks.map(t => t.label)).toContain("0");
+        });
+
+        it("is kept when only one axis starts at 0, because the labels of the axes do not meet", () => {
+            const model = withPoints(Array.from({ length: 6 }, (_, i) => ({ x: i, y: 10 + i })));
+
+            expect(zeroLabels(model)).toEqual({ x: true, y: false });
+        });
+
+        it("is kept when it is the only tick there is", () => {
+            const model = withPoints([{ x: 0, y: 0 }]);
+
+            expect(model.xTicks.length).toBeGreaterThan(0);
+            expect(model.yTicks.length).toBeGreaterThan(0);
+        });
     });
 
     it("gives time axes Date values to the formatter and calendar ticks", () => {
@@ -139,13 +170,77 @@ describe("buildChartModel", () => {
         expect(model.series[0].markerPoints.length / 2).toBeGreaterThan(100);
     });
 
-    it("keeps unsorted series untouched because downsampling assumes ordered x", () => {
-        const zigzag = Array.from({ length: 2000 }, (_, i) => ({ x: i % 2 === 0 ? i : 2000 - i, y: i }));
-        const model = buildChartModel(
-            input({ series: [{ dataPoints: zigzag, interpolation: "linear", markers: true }] })
-        );
+    describe("series that are not sorted by x (VictoryLine sorted by x, so the line is drawn left to right)", () => {
+        const shuffled = (n: number): Array<{ x: number; y: number }> =>
+            Array.from({ length: n }, (_, i) => {
+                const x = (i * 7919) % n; // a permutation of 0..n-1 when n is not a multiple of 7919
+                return { x, y: Math.sin(x / 15) * 40 };
+            });
+        const sortedByX = (pts: Array<{ x: number; y: number }>): Array<{ x: number; y: number }> =>
+            [...pts].sort((a, b) => a.x - b.x);
+        const series = (pts: ModelSeriesInput["dataPoints"], markers = false): ModelSeriesInput => ({
+            dataPoints: pts,
+            interpolation: "linear",
+            markers
+        });
 
-        expect(model.series[0].markerPoints.length / 2).toBe(2000);
+        it("draws exactly the same line as the same points given in x order", () => {
+            const pts = shuffled(500);
+
+            expect(buildChartModel(input({ series: [series(pts)] })).series[0].path).toBe(
+                buildChartModel(input({ series: [series(sortedByX(pts))] })).series[0].path
+            );
+        });
+
+        it("sorts unsorted series by x", () => {
+            const model = buildChartModel(input({ series: [series(shuffled(200), true)] }));
+            const { markerPoints } = model.series[0];
+
+            for (let i = 2; i < markerPoints.length; i += 2) {
+                expect(markerPoints[i]).toBeGreaterThanOrEqual(markerPoints[i - 2]);
+            }
+        });
+
+        it("keeps points with the same x in their original order", () => {
+            // y 5 comes before y 9 at x = 1; on screen a larger y is higher up, i.e. a smaller pixel y
+            const model = buildChartModel(
+                input({
+                    series: [
+                        series(
+                            [
+                                { x: 1, y: 5 },
+                                { x: 1, y: 9 },
+                                { x: 0, y: 3 },
+                                { x: 2, y: 1 }
+                            ],
+                            true
+                        )
+                    ]
+                })
+            );
+            const ys = Array.from(model.series[0].markerPoints).filter((_, i) => i % 2 === 1);
+
+            // order after sorting: (0,3) (1,5) (1,9) (2,1)
+            expect(ys[1]).toBeGreaterThan(ys[2]); // y 5 is lower on screen than y 9
+            expect(ys[0]).toBeGreaterThan(ys[1]); // y 3 is lower than y 5
+            expect(ys[3]).toBeGreaterThan(ys[0]); // y 1 is the lowest of all
+        });
+
+        it("is also downsampled once sorted, like a series that arrived in order", () => {
+            const model = buildChartModel(input({ series: [series(shuffled(5000), true)] }));
+
+            // plot is 260px wide => at most 520 points are kept
+            expect(model.series[0].markerPoints.length / 2).toBeLessThanOrEqual(520);
+            expect(model.series[0].markerPoints.length / 2).toBeGreaterThan(100);
+        });
+
+        it("does not reorder a series that is already sorted", () => {
+            const pts = sortedByX(shuffled(300));
+
+            expect(buildChartModel(input({ series: [series(pts)] })).series[0].path).toBe(
+                buildChartModel(input({ series: [series(pts.slice())] })).series[0].path
+            );
+        });
     });
 
     it("skips non-finite values without breaking the path", () => {

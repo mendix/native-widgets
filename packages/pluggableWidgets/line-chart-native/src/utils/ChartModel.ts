@@ -1,7 +1,7 @@
 import { scaleLinear, scaleTime } from "d3-scale";
 import { curveCatmullRom, curveLinear, line } from "d3-shape";
 
-import { isSortedAscending, lttb } from "./downsample";
+import { isSortedAscending, lttb, sortByX } from "./downsample";
 
 export type Interpolation = "linear" | "catmullRom";
 export type AxisKind = "number" | "time";
@@ -88,12 +88,18 @@ interface Prepared {
 
 function prepare(points: ModelSeriesInput["dataPoints"], maxPoints: number): Prepared {
     const n = points.length;
-    const xs = new Float64Array(n);
-    const ys = new Float64Array(n);
+    let xs: Float64Array = new Float64Array(n);
+    let ys: Float64Array = new Float64Array(n);
     for (let i = 0; i < n; i++) {
         xs[i] = toNumber(points[i].x);
         ys[i] = toNumber(points[i].y);
     }
+    // Like VictoryLine (sortKey "x"), draw the series left to right whatever order the datasource returns it in.
+    // This also makes the downsampling below valid for every series.
+    if (!isSortedAscending(xs)) {
+        ({ xs, ys } = sortByX(xs, ys));
+    }
+    // (a series that still is not sorted here has an x that is not a number: draw it as it is)
     if (n > maxPoints && isSortedAscending(xs)) {
         return lttb(xs, ys, maxPoints);
     }
@@ -138,7 +144,8 @@ function buildAxis(
     kind: AxisKind,
     domain: [number, number],
     range: [number, number],
-    formatter?: (value: number | Date) => string
+    formatter?: (value: number | Date) => string,
+    hideZero = false
 ): Axis {
     // Pixel mapping is linear in both cases (time is linear in epoch milliseconds); only ticks need the calendar scale.
     const linear = scaleLinear().domain(domain).range(range);
@@ -157,11 +164,10 @@ function buildAxis(
     }
     const format = linear.tickFormat(TICK_COUNT);
     const values = linear.ticks(TICK_COUNT);
-    // Both axes cross at the origin; like Victory, leave out the "0" label there so the two don't overlap.
-    const withoutOrigin = values.filter(value => value !== 0);
+    const shown = hideZero ? values.filter(value => value !== 0) : values;
     return {
         toPixel: linear,
-        ticks: (withoutOrigin.length ? withoutOrigin : values).map(value => ({
+        ticks: (shown.length ? shown : values).map(value => ({
             position: linear(value),
             label: formatter ? formatter(value) : format(value)
         }))
@@ -212,7 +218,11 @@ export function buildChartModel(input: ChartModelInput): ChartModel {
     // Tick labels depend on the domain, not on the pixel range, so they are known before the layout is final.
     // The SVG cannot draw outside its own bounds (on Android it is a bitmap), so grow the padding when the
     // configured one is too small for the labels, and never when it is big enough.
-    const yLabels = buildAxis(yKind, yDomain, [0, 1], input.yFormatter).ticks.map(t => t.label);
+    // The axes are drawn along the left and bottom edges, so they only meet in the bottom-left corner, and that is the
+    // only place where two "0" labels could crowd each other. As in the Victory baselines, leave the "0" out when both
+    // axes start at 0. A 0 anywhere else (for example in the middle of a negative-to-positive range) is real information.
+    const originIsCorner = xKind === "number" && yKind === "number" && xDomain[0] === 0 && yDomain[0] === 0;
+    const yLabels = buildAxis(yKind, yDomain, [0, 1], input.yFormatter, originIsCorner).ticks.map(t => t.label);
     const widestYLabel = Math.max(0, ...yLabels.map(label => estimateTextWidth(label, yFontSize)));
     // A marker on the data minimum or maximum sits on the edge of the plot area, so it needs room on every side
     // (plus a pixel for anti-aliasing) or it is cut flat by the SVG bounds.
@@ -229,9 +239,9 @@ export function buildChartModel(input: ChartModelInput): ChartModel {
         return emptyFor(requested);
     }
 
-    const xAxis = buildAxis(xKind, xDomain, [plot.left, plot.left + plot.width], input.xFormatter);
+    const xAxis = buildAxis(xKind, xDomain, [plot.left, plot.left + plot.width], input.xFormatter, originIsCorner);
     // y grows upwards on screen
-    const yAxis = buildAxis(yKind, yDomain, [plot.top + plot.height, plot.top], input.yFormatter);
+    const yAxis = buildAxis(yKind, yDomain, [plot.top + plot.height, plot.top], input.yFormatter, originIsCorner);
 
     // X labels are centred on their tick, except at the edges where they are anchored inwards so they stay visible.
     const xTicks: Tick[] = xAxis.ticks.map(tick => {
