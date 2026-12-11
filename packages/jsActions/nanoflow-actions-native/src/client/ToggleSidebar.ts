@@ -16,9 +16,9 @@
 export async function ToggleSidebar(): Promise<void> {
     // BEGIN USER CODE
 
-    const isWeb = window && !(navigator && navigator.product === "ReactNative");
+    const isNative = navigator && navigator.product === "ReactNative";
 
-    if (!isWeb) {
+    if (isNative) {
         mx.ui.toggleSidebar();
         return Promise.resolve();
     }
