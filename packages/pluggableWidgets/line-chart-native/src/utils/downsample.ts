@@ -1,6 +1,6 @@
 /**
  * Largest-Triangle-Three-Buckets downsampling (Steinarsson, 2013). Keeps the visual shape of a line while cutting the
- * number of points to `threshold`. Only valid for series sorted by x, see isSortedAscending.
+ * number of points to `threshold`. Only valid for series sorted by x: sort first with sortByX.
  */
 export function lttb(
     xs: ArrayLike<number>,
@@ -57,7 +57,7 @@ export function lttb(
     return { xs: outX, ys: outY };
 }
 
-/** Downsampling assumes x grows along the series. Unsorted data is drawn as-is, in datasource order, like before. */
+/** True when x never decreases along the series, which is what lttb needs (and what sortByX produces). */
 export function isSortedAscending(xs: ArrayLike<number>): boolean {
     for (let i = 1; i < xs.length; i++) {
         if (!(xs[i] >= xs[i - 1])) {
@@ -65,4 +65,33 @@ export function isSortedAscending(xs: ArrayLike<number>): boolean {
         }
     }
     return true;
+}
+
+/**
+ * Orders a series by x, ascending. Points with the same x keep their original order and points whose x is not a
+ * number (NaN) go last. VictoryLine did exactly this (its `sortKey` defaults to "x"), so a datasource that is not in
+ * x order still draws as one clean line from left to right instead of zig-zagging back over itself.
+ */
+export function sortByX(xs: ArrayLike<number>, ys: ArrayLike<number>): { xs: Float64Array; ys: Float64Array } {
+    const n = xs.length;
+    const order = Array.from({ length: n }, (_, i) => i);
+    order.sort((a, b) => {
+        const xa = xs[a];
+        const xb = xs[b];
+        if (xa !== xa) {
+            return xb !== xb ? a - b : 1;
+        }
+        if (xb !== xb) {
+            return -1;
+        }
+        return xa < xb ? -1 : xa > xb ? 1 : a - b;
+    });
+
+    const sortedX = new Float64Array(n);
+    const sortedY = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+        sortedX[i] = xs[order[i]];
+        sortedY[i] = ys[order[i]];
+    }
+    return { xs: sortedX, ys: sortedY };
 }
