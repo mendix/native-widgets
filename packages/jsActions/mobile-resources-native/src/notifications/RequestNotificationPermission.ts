@@ -6,7 +6,7 @@
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
 import { PermissionsAndroid, Platform } from "react-native";
-import messaging from "@react-native-firebase/messaging";
+import notifee, { AuthorizationStatus } from "react-native-notify-kit";
 
 // BEGIN EXTRA CODE
 // END EXTRA CODE
@@ -18,8 +18,7 @@ import messaging from "@react-native-firebase/messaging";
  */
 export async function RequestNotificationPermission(): Promise<boolean> {
     // BEGIN USER CODE
-    // Documentation https://rnfirebase.io/messaging/usage
-
+    // Documentation https://github.com/marcocrupi/react-native-notify-kit
     if (Platform.OS === "android") {
         try {
             const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
@@ -31,19 +30,11 @@ export async function RequestNotificationPermission(): Promise<boolean> {
     }
 
     try {
-        const authStatus = await messaging().requestPermission();
-        const enabled =
-            authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-            authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-        if (!enabled) {
-            return false;
-        }
-
-        if (!messaging().isDeviceRegisteredForRemoteMessages) {
-            await messaging().registerDeviceForRemoteMessages();
-            return true;
-        }
-        return true;
+        const settings = await notifee.requestPermission();
+        return (
+            settings.authorizationStatus === AuthorizationStatus.AUTHORIZED ||
+            settings.authorizationStatus === AuthorizationStatus.PROVISIONAL
+        );
     } catch (error) {
         console.error("Failed to request permission on iOS", error);
         return false;

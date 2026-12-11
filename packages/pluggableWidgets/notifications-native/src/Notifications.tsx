@@ -1,10 +1,9 @@
-import messaging, { FirebaseMessagingTypes } from "@react-native-firebase/messaging";
+import type { FirebaseMessagingTypes } from "@react-native-firebase/messaging";
 import { executeAction } from "@mendix/piw-utils-internal";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Platform } from "react-native";
 import { ActionValue, ValueStatus, Option } from "mendix";
-import "@react-native-firebase/app";
-import notifee, { EventType } from "react-native-notify-kit";
+import notifee, { EventType, Notification as LocalNotification } from "react-native-notify-kit";
 
 import { ActionsType, NotificationsProps } from "../typings/NotificationsProps";
 
@@ -21,9 +20,40 @@ interface Notification {
     subTitle: Option<string>;
 }
 
+type Messaging = typeof import("@react-native-firebase/messaging").default;
+
+/**
+ * Firebase is an optional dependency of this widget: it is not declared as a native dependency, so apps that only use
+ * local notifications don't require Firebase configuration. It's available when another part of the app (e.g. the
+ * "Get push notification token" action) depends on it. When it isn't installed, the native template resolves it to an
+ * empty module, so `default` is not a function.
+ */
+async function loadMessaging(): Promise<Messaging | undefined> {
+    try {
+        const module = await import("@react-native-firebase/messaging");
+        return typeof module.default === "function" ? module.default : undefined;
+    } catch {
+        // Firebase is not installed in this app
+        return undefined;
+    }
+}
+
+type EventKind = "receive" | "open";
+
+// A notification can be received and later opened, so duplicates are tracked per event kind. Push messages that are
+// also displayed through notify-kit carry the Firebase message id, so they are only handled once per kind.
+function getDedupeKey(kind: EventKind, id: string | undefined): string | undefined {
+    return id === undefined ? undefined : `${kind}:${id}`;
+}
+
+function getLocalNotificationId(notification: LocalNotification): string | undefined {
+    const messageId = notification.data?.[Platform.OS === "ios" ? "gcm.message_id" : "google.message_id"];
+    return typeof messageId === "string" ? messageId : notification.id;
+}
+
 export function Notifications(props: NotificationsProps<undefined>): null {
-    const listeners = useRef<Array<() => void>>([]);
     const knownIds = useRef(new Set<string>());
+    const initialLocalNotificationChecked = useRef(false);
 
     // Compute loadNotifications from props availability status
     const loadNotifications = useMemo(() => {
@@ -34,7 +64,7 @@ export function Notifications(props: NotificationsProps<undefined>): null {
         (
             notification: Notification,
             getHandler: (action: ActionsType) => Option<ActionValue>,
-            id: string | undefined
+            dedupeKey: string | undefined
         ): void => {
             const body: string = notification.body ?? "";
             const title: string = notification.title ?? "";
@@ -45,11 +75,11 @@ export function Notifications(props: NotificationsProps<undefined>): null {
                 return;
             }
 
-            if (id !== undefined) {
-                if (knownIds.current.has(id)) {
+            if (dedupeKey !== undefined) {
+                if (knownIds.current.has(dedupeKey)) {
                     return;
                 } else {
-                    knownIds.current.add(id);
+                    knownIds.current.add(dedupeKey);
                 }
             }
 
@@ -62,6 +92,25 @@ export function Notifications(props: NotificationsProps<undefined>): null {
             actions.forEach(action => executeAction(getHandler(action)));
         },
         [props.actions, props.guid, props.title, props.subtitle, props.body, props.action]
+    );
+
+    const onLocalEvent = useCallback(
+        (kind: EventKind, notification: LocalNotification | undefined): void => {
+            if (notification === undefined || notification.data === undefined) {
+                return;
+            }
+            handleNotification(
+                {
+                    data: notification.data,
+                    title: notification.title,
+                    body: notification.body,
+                    subTitle: notification.subtitle
+                },
+                action => (kind === "receive" ? action.onReceive : action.onOpen),
+                getDedupeKey(kind, getLocalNotificationId(notification))
+            );
+        },
+        [handleNotification]
     );
 
     const remoteMessageHandlerHelpers = (
@@ -82,7 +131,7 @@ export function Notifications(props: NotificationsProps<undefined>): null {
                         ...remoteMessageHandlerHelpers(notification)
                     },
                     action => action.onReceive,
-                    messageId
+                    getDedupeKey("receive", messageId)
                 );
             }
         },
@@ -99,55 +148,67 @@ export function Notifications(props: NotificationsProps<undefined>): null {
                         ...remoteMessageHandlerHelpers(notification)
                     },
                     action => action.onOpen,
-                    messageId
+                    getDedupeKey("open", messageId)
                 );
             }
         },
         [handleNotification]
     );
 
+    // Local notifications (react-native-notify-kit)
     useEffect(() => {
         // wait for all used DynamicValues are available before configuring, else handleNotification is invoked while
         // properties in scope are loading.
-        if (loadNotifications) {
-            // Handle notifications when the app is in the foreground
-            notifee.onForegroundEvent(({ type, detail }) => {
-                if (type === EventType.PRESS) {
-                    const notification = detail.notification;
-                    if (notification === undefined || notification.data === undefined) {
-                        console.log("notificaiton is not exist");
-                        return;
-                    }
-                    const messageId =
-                        notification.data?.[Platform.OS === "ios" ? "gcm.message_id" : "google.message_id"];
-                    handleNotification(
-                        {
-                            data: notification.data,
-                            title: notification.title,
-                            body: notification.body,
-                            subTitle: notification.subtitle
-                        },
-                        action => action.onOpen,
-                        messageId as any
-                    );
+        if (!loadNotifications) {
+            return;
+        }
+
+        // Handle a notification that opened the app from a killed state
+        if (!initialLocalNotificationChecked.current) {
+            initialLocalNotificationChecked.current = true;
+            notifee.getInitialNotification().then(initialNotification => {
+                if (initialNotification) {
+                    onLocalEvent("open", initialNotification.notification);
                 }
             });
         }
-    }, [loadNotifications, handleNotification]);
 
+        // Handle notifications delivered or pressed while the app is in the foreground
+        const unsubscribe = notifee.onForegroundEvent(({ type, detail }) => {
+            if (type === EventType.DELIVERED) {
+                onLocalEvent("receive", detail.notification);
+            } else if (type === EventType.PRESS) {
+                onLocalEvent("open", detail.notification);
+            }
+        });
+        return unsubscribe;
+    }, [loadNotifications, onLocalEvent]);
+
+    // Remote (push) notifications, only when Firebase is available in the app
     useEffect(() => {
-        if (loadNotifications) {
+        if (!loadNotifications) {
+            return;
+        }
+
+        let cancelled = false;
+        let unsubscribers: Array<() => void> = [];
+
+        loadMessaging().then(messaging => {
+            if (cancelled || !messaging) {
+                return;
+            }
+
             if (!messaging().isDeviceRegisteredForRemoteMessages) {
                 messaging().registerDeviceForRemoteMessages();
             }
             messaging()
                 .getInitialNotification()
-                .then((notificationOpen: FirebaseMessagingTypes.RemoteMessage) => {
-                    if (notificationOpen) {
+                .then((notificationOpen: FirebaseMessagingTypes.RemoteMessage | null) => {
+                    if (notificationOpen && !cancelled) {
                         onOpen(notificationOpen);
                     }
                 });
-            listeners.current = [
+            unsubscribers = [
                 messaging().onMessage(async (notification: FirebaseMessagingTypes.RemoteMessage) =>
                     onReceive(notification)
                 ),
@@ -155,10 +216,12 @@ export function Notifications(props: NotificationsProps<undefined>): null {
                     onOpen(notificationOpen)
                 )
             ];
-            return () => {
-                listeners.current.forEach(unsubscribe => unsubscribe());
-            };
-        }
+        });
+
+        return () => {
+            cancelled = true;
+            unsubscribers.forEach(unsubscribe => unsubscribe());
+        };
     }, [loadNotifications, onOpen, onReceive]);
 
     return null;
