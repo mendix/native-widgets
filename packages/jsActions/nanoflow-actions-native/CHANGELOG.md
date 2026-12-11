@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+-   Fixed an issue where the "Toggle sidebar" action failed with "Method not implemented" in the React client. The sidebar toggle also needs a Studio Pro version with the matching fix.
+
 ## [8.0.1] Nanoflow Commons - 2026-11-25
+
 ### Fixed
 
 -   Fixed an issue where the "Get straight line distance" action threw an error at runtime.
