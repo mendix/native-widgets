@@ -78,9 +78,11 @@ if (maxPattern === "*") {
     console.log(`Looking for latest release with major version: ${majorVersion}`);
 }
 
-const response = await fetch("https://api.github.com/repos/mendix/native-template/releases", {
-    headers: { "User-Agent": "native-widgets-ci", Accept: "application/vnd.github+json" }
-});
+const headers = { "User-Agent": "native-widgets-ci", Accept: "application/vnd.github+json" };
+if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+}
+const response = await fetch("https://api.github.com/repos/mendix/native-template/releases", { headers });
 if (!response.ok) {
     // Was a silent `nt_branch=master`. Fail loudly so a transient API/rate-limit blip can't
     // quietly pin the whole pipeline to master.
