@@ -9,11 +9,25 @@ import {
     useMemo,
     useRef
 } from "react";
-import { Pressable, LayoutChangeEvent, View, ViewInstance, ImageStyle, useWindowDimensions } from "react-native";
+import {
+    Pressable,
+    LayoutChangeEvent,
+    View,
+    ViewInstance,
+    ImageStyle,
+    ViewStyle,
+    useWindowDimensions
+} from "react-native";
 import { SvgUri } from "react-native-svg";
 import { extractStyles } from "@mendix/pluggable-widgets-tools";
 import { OnClickTypeEnum } from "../../typings/ImageProps";
-import { CustomImageObjectProps, onLayoutSetDimensions, getScaledDimensions } from "../utils/imageUtils";
+import {
+    cacheLayoutWidth,
+    CustomImageObjectProps,
+    getCachedLayoutWidth,
+    getScaledDimensions,
+    getSourceKey
+} from "../utils/imageUtils";
 import { DimensionsType, ImageIconSVG } from "./ImageIconSVG";
 import { DefaultImageStyle } from "../ui/Styles.js";
 import { DynamicValue } from "mendix";
@@ -40,7 +54,7 @@ interface ImageViewerBaseProps extends AccessibilityProps {
 export interface ImageViewerProps extends ImageViewerBaseProps {
     onClick: () => void;
     onClickType: OnClickTypeEnum;
-    setInitialDimensions?: Dispatch<SetStateAction<DimensionsType | undefined>>;
+    setInitialDimensions?: (dimensions: DimensionsType) => void;
     styles: DefaultImageStyle;
 }
 interface ImageSmallProps extends ImageViewerBaseProps {
@@ -55,7 +69,7 @@ interface ImageEnlargedProps extends ImageViewerBaseProps {
     styles: DefaultImageStyle;
 }
 interface GetImageDimensionsComponentProps extends ImageViewerBaseProps {
-    setInitialDimensions: Dispatch<SetStateAction<DimensionsType | undefined>> | undefined;
+    setInitialDimensions: ((dimensions: DimensionsType) => void) | undefined;
 }
 
 export const ImageViewer: FunctionComponent<ImageViewerProps> = props => {
@@ -182,52 +196,123 @@ export const ImageSmall: FunctionComponent<ImageSmallProps> = props => {
         screenReaderCaption,
         screenReaderHint
     } = props;
-    const [dimensions, setDimensions] = useState<DimensionsType>();
     const [svgProps] = extractStyles(styles.image as ImageStyle, ["width", "height"]);
-    const dimensionsNotSet =
+    // Measured dimensions are tied to what they were measured for, so a recycled list item measures its own image
+    const measureKey = `${getSourceKey(source)}|${initialDimensions?.width}x${
+        initialDimensions?.height
+    }|${customWidth}|${customHeight}`;
+    const [measured, setMeasured] = useState<{ key: string; dimensions: DimensionsType }>();
+    // With both a custom width and height the size does not depend on the layout, so no measuring is needed
+    const fixedDimensions =
+        customWidth !== undefined && customHeight !== undefined
+            ? getScaledDimensions(customWidth, customHeight, initialDimensions)
+            : undefined;
+    const knownDimensions = fixedDimensions ?? (measured?.key === measureKey ? measured.dimensions : undefined);
+    const needsMeasuring =
         source.type !== "icon" &&
-        ((!dimensions?.width && !svgProps?.width) || (!dimensions?.height && !svgProps?.height));
+        ((!knownDimensions?.width && !svgProps?.width) || (!knownDimensions?.height && !svgProps?.height));
+    // Every item of a list renders this widget at the same width, so the width measured for an earlier item gives
+    // the final size right away, instead of rendering hidden until this item is measured. It is still measured below,
+    // in case this widget is shown at a different width.
+    const layoutWidth = needsMeasuring ? getCachedLayoutWidth(name ?? "") : undefined;
+    const predictedDimensions =
+        layoutWidth && initialDimensions?.aspectRatio
+            ? getScaledDimensions(
+                  customWidth ?? layoutWidth,
+                  customHeight ?? layoutWidth / initialDimensions.aspectRatio,
+                  initialDimensions
+              )
+            : undefined;
+    const dimensions = knownDimensions ?? predictedDimensions;
+    const dimensionsNotSet = needsMeasuring && !predictedDimensions;
     const onLayoutSetDimensionsCallback = useCallback(
         ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
-            onLayoutSetDimensions(
+            cacheLayoutWidth(name ?? "", layout.width);
+            const scaledDimensions = getScaledDimensions(
                 customWidth ?? layout.width,
                 customHeight ?? layout.height,
-                setDimensions,
                 initialDimensions
             );
+            if (scaledDimensions) {
+                setMeasured({ key: measureKey, dimensions: scaledDimensions });
+            }
         },
-        [initialDimensions, customWidth, customHeight]
+        [initialDimensions, customWidth, customHeight, measureKey, name]
     );
+    // Same size and position as the hidden image while it is measured, so the measured width is the same
+    const measuringStyle: ViewStyle = {
+        position: "absolute",
+        opacity: 0,
+        width: "100%",
+        aspectRatio: initialDimensions?.aspectRatio
+    };
 
     return source.type === "icon" || (initialDimensions?.width && initialDimensions?.height) ? (
-        <Pressable
-            ref={pressableRef}
-            accessible={accessible}
-            accessibilityLabel={screenReaderCaption?.value}
-            accessibilityHint={screenReaderHint?.value}
-            accessibilityRole="image"
-            testID={`${name}$ImageSmallPressable`}
-            onPress={onClick}
-            onLayout={dimensionsNotSet ? onLayoutSetDimensionsCallback : undefined}
-            style={[
-                dimensionsNotSet
-                    ? { position: "absolute", opacity: 0, width: "100%", aspectRatio: initialDimensions?.aspectRatio }
-                    : {},
-                styles.container
-            ]}
-        >
-            <ImageIconSVG
-                {...source}
-                name={name}
-                iconSize={iconSize}
-                width={(svgProps?.width ?? dimensions?.width) as number}
-                height={(svgProps?.height ?? dimensions?.height) as number}
-                initialDimensions={initialDimensions}
-                styles={styles.image}
-            />
-        </Pressable>
+        <Fragment>
+            {dimensionsNotSet ? (
+                // The image is measured while positioned absolutely, which takes no space in the layout. Reserve
+                // the expected space meanwhile, so the content around the image (e.g. a list) does not shift.
+                <View
+                    pointerEvents="none"
+                    style={getReservedSpaceStyle(initialDimensions, customWidth, customHeight)}
+                />
+            ) : null}
+            {needsMeasuring && predictedDimensions ? (
+                <View
+                    pointerEvents="none"
+                    testID={`${name}$ImageMeasure`}
+                    onLayout={onLayoutSetDimensionsCallback}
+                    style={[measuringStyle, styles.container]}
+                />
+            ) : null}
+            <Pressable
+                ref={pressableRef}
+                accessible={accessible}
+                accessibilityLabel={screenReaderCaption?.value}
+                accessibilityHint={screenReaderHint?.value}
+                accessibilityRole="image"
+                testID={`${name}$ImageSmallPressable`}
+                onPress={onClick}
+                onLayout={dimensionsNotSet ? onLayoutSetDimensionsCallback : undefined}
+                style={[dimensionsNotSet ? measuringStyle : {}, styles.container]}
+            >
+                <ImageIconSVG
+                    {...source}
+                    name={name}
+                    iconSize={iconSize}
+                    width={(svgProps?.width ?? dimensions?.width) as number}
+                    height={(svgProps?.height ?? dimensions?.height) as number}
+                    initialDimensions={initialDimensions}
+                    styles={styles.image}
+                />
+            </Pressable>
+        </Fragment>
     ) : null;
 };
+
+/**
+ * The size the image is expected to get once measured: the available width, limited by the natural size and the
+ * custom width or height, keeping the aspect ratio (see getScaledDimensions).
+ */
+function getReservedSpaceStyle(
+    initialDimensions: DimensionsType | undefined,
+    customWidth: number | undefined,
+    customHeight: number | undefined
+): ViewStyle | undefined {
+    if (!initialDimensions?.width || !initialDimensions?.height) {
+        return undefined;
+    }
+    const aspectRatio = initialDimensions.width / initialDimensions.height;
+    return {
+        width: "100%",
+        maxWidth: Math.min(
+            initialDimensions.width,
+            customWidth ?? Number.MAX_VALUE,
+            customHeight !== undefined ? customHeight * aspectRatio : Number.MAX_VALUE
+        ),
+        aspectRatio
+    };
+}
 
 export const ImageEnlarged: FunctionComponent<ImageEnlargedProps> = props => {
     const {

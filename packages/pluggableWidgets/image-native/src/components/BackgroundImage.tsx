@@ -2,7 +2,7 @@ import { ReactNode, FunctionComponent, useState, useCallback, useRef, useEffect 
 import { ImageStyle, LayoutChangeEvent, View } from "react-native";
 import { extractStyles } from "@mendix/pluggable-widgets-tools";
 import { ResizeModeEnum } from "../../typings/ImageProps";
-import { CustomImageObjectProps, onLayoutSetDimensions } from "../utils/imageUtils";
+import { CustomImageObjectProps, getScaledDimensions, getSourceKey } from "../utils/imageUtils";
 import { DimensionsType, ImageIconSVG } from "./ImageIconSVG";
 import { DefaultImageStyle } from "../ui/Styles.js";
 import { DynamicValue } from "mendix";
@@ -21,31 +21,39 @@ export interface BackgroundImageProps {
 }
 
 export const BackgroundImage: FunctionComponent<BackgroundImageProps> = props => {
-    const [dimensions, setDimensions] = useState<DimensionsType>();
     const { source, initialDimensions, children, opacity, styles, name } = props;
+    // Measured dimensions are tied to what they were measured for, so a recycled list item measures its own image
+    const measureKey = `${getSourceKey(source)}|${initialDimensions?.width}x${initialDimensions?.height}`;
+    const [measured, setMeasured] = useState<{ key: string; dimensions: DimensionsType }>();
+    const dimensions = measured?.key === measureKey ? measured.dimensions : undefined;
     const [svgProps] = extractStyles(styles.image as ImageStyle, ["width", "height"]);
     const dimensionsResolved = !!((dimensions?.width || svgProps?.width) && (dimensions?.height || svgProps?.height));
     const containerLayoutRef = useRef<{ width: number; height: number } | null>(null);
 
+    const updateDimensions = useCallback(
+        (width: number, height: number) => {
+            const scaledDimensions = getScaledDimensions(width, height, initialDimensions);
+            if (scaledDimensions) {
+                setMeasured({ key: measureKey, dimensions: scaledDimensions });
+            }
+        },
+        [initialDimensions, measureKey]
+    );
+
     const onLayoutSetDimensionsCallback = useCallback(
         ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
             containerLayoutRef.current = { width: layout.width, height: layout.height };
-            onLayoutSetDimensions(layout.width, layout.height, setDimensions, initialDimensions);
+            updateDimensions(layout.width, layout.height);
         },
-        [initialDimensions]
+        [updateDimensions]
     );
 
-    // Re-compute dimensions when initialDimensions arrives after onLayout already fired (static images only)
+    // Re-compute dimensions when initialDimensions arrives after onLayout already fired, or when the source changes
     useEffect(() => {
         if (!dimensionsResolved && initialDimensions && containerLayoutRef.current) {
-            onLayoutSetDimensions(
-                containerLayoutRef.current.width,
-                containerLayoutRef.current.height,
-                setDimensions,
-                initialDimensions
-            );
+            updateDimensions(containerLayoutRef.current.width, containerLayoutRef.current.height);
         }
-    }, [initialDimensions, dimensionsResolved]);
+    }, [initialDimensions, dimensionsResolved, updateDimensions]);
 
     return (
         <View
