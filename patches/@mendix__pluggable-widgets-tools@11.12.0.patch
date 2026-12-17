@@ -74,10 +74,27 @@ index d45c737bf32cb1029249fdc069b3df3f832d1ab4..9f5ae6f6adf3e41220d897ba1aa074c7
  }
  
 diff --git a/configs/rollup.config.native.mjs b/configs/rollup.config.native.mjs
-index 62c5c82ddbd628e5d22709660f26e82855ddfceb..927c8e729238f8cb2971b752c2ccace3d9464606 100644
+index 62c5c82ddbd628e5d22709660f26e82855ddfceb..f63517bca2eb4efc72720b2c3e16d4cdf038ec7e 100644
 --- a/configs/rollup.config.native.mjs
 +++ b/configs/rollup.config.native.mjs
-@@ -52,9 +52,10 @@ const nativeExternal = [
+@@ -9,7 +9,7 @@ import replace from "rollup-plugin-re";
+ import typescript from "@rollup/plugin-typescript";
+ import url from "@rollup/plugin-url";
+ import colors from "ansi-colors";
+-import loadConfigFile from "rollup/dist/loadConfigFile.js";
++import rollupLoadConfigFile from "rollup/dist/loadConfigFile.js";
+ import clear from "rollup-plugin-clear";
+ import command from "rollup-plugin-command";
+ import terser from "@rollup/plugin-terser";
+@@ -22,6 +22,7 @@ import { widgetName, widgetOrganization, widgetVersion } from "../dist/widget/pa
+ import { widgetRoot } from "../dist/widget/paths.js";
+ 
+ const { cp } = shelljs;
++const { loadConfigFile } = rollupLoadConfigFile;
+ const { blue } = colors;
+ 
+ const outDir = join(widgetRoot, "/dist/tmp/widgets/");
+@@ -52,9 +53,10 @@ const nativeExternal = [
      /^react($|\/)/,
      /^react-native-gesture-handler($|\/)/,
      /^react-native-reanimated($|\/)/,
@@ -90,7 +107,7 @@ index 62c5c82ddbd628e5d22709660f26e82855ddfceb..927c8e729238f8cb2971b752c2ccace3
      /^@?react-navigation($|\/)/,
      /^react-native-safe-area-context($|\/)/,
      /^@d11\/react-native-fast-image($|\/)/
-@@ -222,7 +222,7 @@ export default async args => {
+@@ -222,7 +224,7 @@ export default async args => {
                    })
                  : null,
              image(),
