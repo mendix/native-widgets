@@ -5,7 +5,7 @@
 // - the code between BEGIN USER CODE and END USER CODE
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
-import Geodecoder from "react-native-geocoder";
+import { reverseGeocode } from "react-native-nitro-geolocation";
 
 // BEGIN EXTRA CODE
 // END EXTRA CODE
@@ -29,7 +29,7 @@ export async function ReverseGeocode(
     // BEGIN USER CODE
     /**
      * Documentation:
-     *  - Native: https://github.com/devfd/react-native-geocoder
+     *  - Native: https://react-native-nitro-geolocation.pages.dev/guide/modern-api
      *  - Google: https://developers.google.com/maps/documentation/geocoding/intro#ReverseGeocoding
      *  - Geocodio: https://www.geocod.io/docs/#reverse-geocoding
      *  - LocationIQ: https://locationiq.com/docs-html/index.html#reverse-geocoding
@@ -45,14 +45,26 @@ export async function ReverseGeocode(
     }
 
     if (navigator && navigator.product === "ReactNative") {
-        const position = { lat: Number(latitude), lng: Number(longitude) };
-
-        return Geodecoder.geocodePosition(position).then(results => {
-            if (results.length === 0) {
-                return Promise.reject(new Error("No results found"));
+        let nativeError: Error;
+        try {
+            const results = await reverseGeocode({ latitude: Number(latitude), longitude: Number(longitude) });
+            // Every field of a native result is optional, so use the first result that has an address.
+            const address = results.find(result => result.formattedAddress)?.formattedAddress;
+            if (address) {
+                return address;
             }
-            return results[0].formattedAddress;
-        });
+            nativeError = new Error("No results found");
+        } catch (error: any) {
+            // react-native-nitro-geolocation rejects with a plain `{ code, message }` object, not an Error.
+            nativeError = error instanceof Error ? error : new Error(error?.message ?? String(error));
+        }
+
+        // Without provider configuration there is nothing to fall back to, so report the native failure.
+        if (!geocodingProvider || !providerApiKey) {
+            return Promise.reject(nativeError);
+        }
+
+        return reverseGeocodeWithProvider(geocodingProvider, latitude, longitude, providerApiKey);
     }
 
     if (!geocodingProvider) {
@@ -63,22 +75,27 @@ export async function ReverseGeocode(
         return Promise.reject(new Error("Input parameter 'Provider api key' is required for use on web"));
     }
 
-    latitude = encodeURIComponent(latitude);
-    longitude = encodeURIComponent(longitude);
-    providerApiKey = encodeURIComponent(providerApiKey);
+    return reverseGeocodeWithProvider(geocodingProvider, latitude, longitude, providerApiKey);
 
-    const url = getApiUrl(geocodingProvider, latitude, longitude, providerApiKey);
+    function reverseGeocodeWithProvider(
+        provider: ReverseGeocodingProvider,
+        lat: string,
+        long: string,
+        key: string
+    ): Promise<string> {
+        const url = getApiUrl(provider, encodeURIComponent(lat), encodeURIComponent(long), encodeURIComponent(key));
 
-    return fetch(url)
-        .then(response =>
-            response.json().catch(() =>
-                response.text().then(text => {
-                    return Promise.reject(new Error(text));
-                })
+        return fetch(url)
+            .then(response =>
+                response.json().catch(() =>
+                    response.text().then(text => {
+                        return Promise.reject(new Error(text));
+                    })
+                )
             )
-        )
-        .then(response => getAddress(geocodingProvider, response))
-        .catch(error => Promise.reject(error));
+            .then(response => getAddress(provider, response))
+            .catch(error => Promise.reject(error));
+    }
 
     function getApiUrl(provider: ReverseGeocodingProvider, lat: string, long: string, key: string): string {
         switch (provider) {
