@@ -1,0 +1,13 @@
+diff --git a/configs/rollup-plugin-collect-dependencies.mjs b/configs/rollup-plugin-collect-dependencies.mjs
+index f28a2721a8878b40e031a8ecfd1b5dd20793d0a5..7f3987fd0fe8591470a23eeac83c314c3dcef580 100644
+--- a/configs/rollup-plugin-collect-dependencies.mjs
++++ b/configs/rollup-plugin-collect-dependencies.mjs
+@@ -129,7 +129,7 @@ async function hasNativeCode(dir) {
+         (
+             await fg(["**/{android,ios}/*", "**/*.podspec"], {
+                 cwd: dir,
+-                ignore: ["**/example*/**", "**/__tests__/**", "**/docs/**"]
++                ignore: ["**/node_modules/**", "**/example*/**", "**/__tests__/**", "**/docs/**"]
+             })
+         ).length > 0
+     );
