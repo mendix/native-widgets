@@ -1,0 +1,13 @@
+diff --git a/test-config/jest.native.config.js b/test-config/jest.native.config.js
+index 38e3eaf..89081f8 100644
+--- a/test-config/jest.native.config.js
++++ b/test-config/jest.native.config.js
+@@ -16,7 +16,7 @@ module.exports = {
+         ...(hasDependency("react-native-gesture-handler") ? ["react-native-gesture-handler/jestSetup.js"] : [])
+     ],
+     testMatch: ["<rootDir>/**/*.spec.{js,jsx,ts,tsx}"],
+-    transformIgnorePatterns: ["node_modules/(?!(.*react-native.*|victory-|@shopify/flash-list)/)"],
++    transformIgnorePatterns: ["node_modules/(?!(.*react-native.*|victory-|(\\.pnpm/)?(d3-[a-z-]+|internmap)(@[^/]+)?|@shopify/flash-list)/)"],
+     transform: {
+         "^.+\\.(ttf|otf|woff2?|eot)$": require.resolve("@react-native/jest-preset/jest/assetFileTransformer.js"),
+         "^.+\\.tsx?$": [
