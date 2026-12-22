@@ -1,4 +1,4 @@
-import Geocoder, { GeocodingObject } from "react-native-geocoder";
+import { geocode as nativeGeocode, GeocodedLocation } from "react-native-nitro-geolocation";
 import { LatLng } from "react-native-maps";
 import { PromiseQueue } from "./PromiseQueue";
 
@@ -7,7 +7,8 @@ interface GeocodeCache {
 }
 
 export class CachedGeocoder {
-    private readonly queue = new PromiseQueue<GeocodingObject[]>();
+    // Requests run one at a time because the platform geocoders (notably iOS CLGeocoder) throttle bursts.
+    private readonly queue = new PromiseQueue<GeocodedLocation[]>();
     private cache: GeocodeCache = {};
 
     geocode(address: string): Promise<LatLng> {
@@ -25,7 +26,7 @@ export class CachedGeocoder {
     private queuedGeocode(address: string): Promise<LatLng> {
         return this.queue
             .add(() =>
-                Geocoder.geocodeAddress(address).catch(() => {
+                nativeGeocode(address).catch(() => {
                     throw new Error(`Failed to retrieve a location for the provided address: ${address}`);
                 })
             )
@@ -35,8 +36,8 @@ export class CachedGeocoder {
                 }
 
                 return {
-                    latitude: results[0].position.lat,
-                    longitude: results[0].position.lng
+                    latitude: results[0].latitude,
+                    longitude: results[0].longitude
                 };
             });
     }
