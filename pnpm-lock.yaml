@@ -30,11 +30,6 @@ overrides:
   undici: '>=6.24.0'
   lodash: '>=4.18.0'
 
-patchedDependencies:
-  '@mendix/pluggable-widgets-tools@11.16.2':
-    hash: cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad
-    path: patches/@mendix__pluggable-widgets-tools@11.16.2.patch
-
 importers:
 
   .:
@@ -174,7 +169,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/querystringify':
         specifier: ^2.0.0
         version: 2.0.2
@@ -211,7 +206,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       mendix:
         specifier: 11.8.0
         version: 11.8.0
@@ -220,7 +215,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       concurrently:
         specifier: ^6.0.0
         version: 6.5.1
@@ -242,7 +237,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/activity-indicator-native:
     dependencies:
@@ -255,7 +250,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/animation-native:
     dependencies:
@@ -271,7 +266,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/app-events-native:
     dependencies:
@@ -287,7 +282,7 @@ importers:
         version: link:../../tools/piw-utils-internal
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/background-gradient-native:
     dependencies:
@@ -297,7 +292,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/background-image-native:
     dependencies:
@@ -310,7 +305,7 @@ importers:
         version: link:../../tools/piw-utils-internal
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/badge-native:
     dependencies:
@@ -323,7 +318,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/bar-chart-native:
     dependencies:
@@ -336,7 +331,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/barcode-scanner-native:
     dependencies:
@@ -364,7 +359,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/bottom-sheet-native:
     dependencies:
@@ -395,7 +390,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/react-native-actionsheet':
         specifier: ^2.4.1
         version: 2.4.7
@@ -414,7 +409,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/color-picker-native:
     dependencies:
@@ -430,7 +425,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/tinycolor2':
         specifier: ^1.4.1
         version: 1.4.6
@@ -446,7 +441,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/feedback-native:
     dependencies:
@@ -465,7 +460,7 @@ importers:
         version: link:../../tools/piw-utils-internal
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/querystringify':
         specifier: ^2.0.2
         version: 2.0.2
@@ -481,7 +476,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/gallery-native:
     dependencies:
@@ -497,7 +492,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/gallery-text-filter-native:
     dependencies:
@@ -513,7 +508,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/image-native:
     dependencies:
@@ -538,7 +533,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/intro-screen-native:
     dependencies:
@@ -560,7 +555,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/line-chart-native:
     dependencies:
@@ -579,7 +574,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/d3-scale':
         specifier: 4.0.9
         version: 4.0.9
@@ -601,7 +596,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/maps-native:
     dependencies:
@@ -626,7 +621,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/notifications-native:
     dependencies:
@@ -639,7 +634,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@react-native-firebase/app':
         specifier: 20.1.0
         version: 20.1.0(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
@@ -658,7 +653,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/popup-menu-native:
     dependencies:
@@ -674,7 +669,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/react-native-material-menu':
         specifier: ^1.0.6
         version: 1.0.10(@babel/core@7.29.7)(react@19.3.0)
@@ -690,7 +685,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/progress-circle-native:
     dependencies:
@@ -706,7 +701,7 @@ importers:
         version: link:../../tools/piw-utils-internal
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/qr-code-native:
     dependencies:
@@ -725,7 +720,7 @@ importers:
         version: link:../../tools/piw-utils-internal
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/radio-buttons-native:
     dependencies:
@@ -738,7 +733,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/range-slider-native:
     dependencies:
@@ -751,7 +746,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/rating-native:
     dependencies:
@@ -770,7 +765,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/react-native-star-rating':
         specifier: ^1.1.6
         version: 1.1.6(@babel/core@7.29.7)(react@19.3.0)
@@ -786,7 +781,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/safe-area-view-native:
     dependencies:
@@ -805,7 +800,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/signature-native:
     dependencies:
@@ -824,7 +819,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/slider-native:
     dependencies:
@@ -837,7 +832,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/switch-native:
     dependencies:
@@ -850,7 +845,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/toggle-buttons-native:
     dependencies:
@@ -866,7 +861,7 @@ importers:
         version: 7.29.7(@babel/core@7.29.7)
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/pluggableWidgets/video-player-native:
     dependencies:
@@ -888,7 +883,7 @@ importers:
         version: link:../../tools/piw-utils-internal
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       '@types/react-native-video':
         specifier: ^5.0.4
         version: 5.0.21(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))
@@ -907,13 +902,13 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
 
   packages/tools/piw-native-utils-internal:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       rimraf:
         specifier: ^6.1.2
         version: 6.1.3
@@ -922,7 +917,7 @@ importers:
     devDependencies:
       '@mendix/pluggable-widgets-tools':
         specifier: 11.16.2
-        version: 11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
+        version: 11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
       rimraf:
         specifier: ^6.1.2
         version: 6.1.3
@@ -9332,7 +9327,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@mendix/pluggable-widgets-tools@11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)':
+  '@mendix/pluggable-widgets-tools@11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/eslint-parser': 7.29.7(@babel/core@7.29.7)(eslint@9.39.4(jiti@2.6.1))
@@ -9436,7 +9431,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@mendix/pluggable-widgets-tools@11.16.2(patch_hash=cbff2d059a41ef9c5b5abd83fc54185c0b2a2209f1a76eea40a02101670894ad)(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)':
+  '@mendix/pluggable-widgets-tools@11.16.2(@jest/transform@30.5.2)(@jest/types@30.5.1)(@types/babel__core@7.20.5)(@types/node@20.19.41)(jest-util@30.5.1)(jiti@2.6.1)(picomatch@4.0.4)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.0(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/eslint-parser': 7.29.7(@babel/core@7.29.7)(eslint@9.39.4(jiti@2.6.1))
