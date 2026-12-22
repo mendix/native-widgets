@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   We've fixed an issue where pull to refresh did not work when the Gallery widget had no items and only showed the empty placeholder.
 -   We've fixed an issue where scrolling up in the Gallery widget got stuck or jumped when its items contained images.
 
+### Changed
+
+-   Migrated device metrics utility to shared package for better code reusability.
+
 ## [2.3.0] - 2026-10-8
 
 ### Fixed

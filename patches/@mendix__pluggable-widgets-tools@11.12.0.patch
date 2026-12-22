@@ -30,7 +30,7 @@ index d45c737bf32cb1029249fdc069b3df3f832d1ab4..9f5ae6f6adf3e41220d897ba1aa074c7
 +        ["**/{android,ios}/*", "**/*.podspec"],
 +        {
 +            cwd: dir,
-+            ignore: ["**/example*/**", "**/__tests__/**", "**/docs/**"]
++            ignore: ["**/node_modules/**", "**/example*/**", "**/__tests__/**", "**/docs/**"]
 +        }
 +    )).length > 0;
  }
