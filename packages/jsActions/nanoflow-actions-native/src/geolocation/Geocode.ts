@@ -5,7 +5,7 @@
 // - the code between BEGIN USER CODE and END USER CODE
 // - the code between BEGIN EXTRA CODE and END EXTRA CODE
 // Other code you write will be lost the next time you deploy the project.
-import Geodecoder from "react-native-geocoder";
+import { geocode } from "react-native-nitro-geolocation";
 
 // BEGIN EXTRA CODE
 // END EXTRA CODE
@@ -27,7 +27,7 @@ export async function Geocode(
     // BEGIN USER CODE
     /**
      * Documentation:
-     *  - Native: https://github.com/devfd/react-native-geocoder
+     *  - Native: https://react-native-nitro-geolocation.pages.dev/guide/modern-api
      *  - Google: https://developers.google.com/maps/documentation/geocoding/intro#GeocodingRequests
      *  - Geocodio: https://www.geocod.io/docs/#geocoding
      *  - LocationIQ: https://locationiq.com/docs-html/index.html#search-forward-geocoding
@@ -39,12 +39,26 @@ export async function Geocode(
     }
 
     if (navigator && navigator.product === "ReactNative") {
-        return Geodecoder.geocodeAddress(address).then(results => {
-            if (results.length === 0) {
-                return Promise.reject(new Error("No results found"));
+        let nativeError: Error;
+        try {
+            const results = await geocode(address);
+            if (results.length > 0) {
+                // Returned (not awaited) on purpose: a failure to create the Mendix object must not
+                // trigger the provider fallback below.
+                return createMxObject(String(results[0].latitude), String(results[0].longitude));
             }
-            return createMxObject(String(results[0].position.lat), String(results[0].position.lng));
-        });
+            nativeError = new Error("No results found");
+        } catch (error: any) {
+            // react-native-nitro-geolocation rejects with a plain `{ code, message }` object, not an Error.
+            nativeError = error instanceof Error ? error : new Error(error?.message ?? String(error));
+        }
+
+        // Without provider configuration there is nothing to fall back to, so report the native failure.
+        if (!geocodingProvider || !providerApiKey) {
+            return Promise.reject(nativeError);
+        }
+
+        return geocodeWithProvider(geocodingProvider, address, providerApiKey);
     }
 
     if (!geocodingProvider) {
@@ -55,19 +69,27 @@ export async function Geocode(
         return Promise.reject(new Error("Input parameter 'Provider api key' is required for use on web"));
     }
 
-    const url = getApiUrl(geocodingProvider, address, providerApiKey);
+    return geocodeWithProvider(geocodingProvider, address, providerApiKey);
 
-    return fetch(url)
-        .then(response =>
-            response.json().catch(() =>
-                response.text().then(text => {
-                    return Promise.reject(new Error(text));
-                })
+    function geocodeWithProvider(
+        provider: GeocodingProvider,
+        query: string,
+        key: string
+    ): Promise<mendix.lib.MxObject> {
+        const url = getApiUrl(provider, query, key);
+
+        return fetch(url)
+            .then(response =>
+                response.json().catch(() =>
+                    response.text().then(text => {
+                        return Promise.reject(new Error(text));
+                    })
+                )
             )
-        )
-        .then(response => getLatLong(geocodingProvider, response))
-        .then(latLong => createMxObject(latLong[0], latLong[1]))
-        .catch(error => Promise.reject(error));
+            .then(response => getLatLong(provider, response))
+            .then(latLong => createMxObject(latLong[0], latLong[1]))
+            .catch(error => Promise.reject(error));
+    }
 
     function getApiUrl(provider: GeocodingProvider, query: string, key: string): string {
         query = encodeURIComponent(query);
