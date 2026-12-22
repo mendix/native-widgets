@@ -2,7 +2,7 @@
 
 This is the contributor guide for AI coding assistants and people. It describes how to work in this repository. The package overview is in `README.md` and the prerequisites are in `CONTRIBUTING.md`.
 
-This repository holds the Mendix native widgets and JavaScript actions that ship in the Native Mobile Resources module, plus the tools that build them. You are on the `main` line.
+This repository holds the Mendix native widgets and JavaScript actions that ship in the Native Mobile Resources module, plus the tools that build them. You are on the `mx/11.18.x` line.
 
 ## Ground rules
 
