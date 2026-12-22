@@ -16,7 +16,7 @@
   },
   "testProject": {
     "githubUrl": "https://github.com/mendix/native-mobile-resources",
-    "branchName": "main"
+    "branchName": "moo/MOO-2598-fix-mpk-metadata"
   },
   "scripts": {
     "prestart": "rimraf dist",
