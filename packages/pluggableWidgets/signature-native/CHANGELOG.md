@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+-   We added `react-native-blob-util` v0.24.7 as an explicit dependency in the widget.
+
 ## [3.1.0] - 2026-11-4
 
 ### Added
