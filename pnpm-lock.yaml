@@ -30,11 +30,6 @@ overrides:
   undici: '>=6.24.0'
   lodash: '>=4.18.0'
 
-patchedDependencies:
-  '@mendix/pluggable-widgets-tools@11.16.0':
-    hash: adae42b1d0f2876769151718e4a8ffb48235a928e21802c135b43984aa3b2dfb
-    path: patches/@mendix__pluggable-widgets-tools@11.16.0.patch
-
 importers:
 
   .:
