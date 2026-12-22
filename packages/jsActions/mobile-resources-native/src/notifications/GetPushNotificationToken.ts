@@ -17,6 +17,10 @@ import messaging from "@react-native-firebase/messaging";
 export async function getPushNotificationToken(): Promise<string> {
     // BEGIN USER CODE
     // Documentation https://rnfirebase.io/docs/v5.x.x/messaging/reference/Messaging#getToken
+    // Registering for remote messages is only needed on iOS; it is a no-op on Android.
+    if (!messaging().isDeviceRegisteredForRemoteMessages) {
+        await messaging().registerDeviceForRemoteMessages();
+    }
     return messaging().getToken();
 
     // END USER CODE
