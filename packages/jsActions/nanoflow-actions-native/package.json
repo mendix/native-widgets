@@ -31,7 +31,8 @@
     "react-native-nitro-geolocation": "1.4.3",
     "react-native-nitro-modules": "0.37.0",
     "mendix-native": "https://github.com/mendix/mendix-native/releases/download/v0.5.2/mendix-native-v0.5.2.tgz",
-    "react-native-permissions": "5.5.1"
+    "react-native-permissions": "5.5.1",
+    "react-native-blob-util": "0.24.7"
   },
   "devDependencies": {
     "@mendix/pluggable-widgets-tools": "*",
