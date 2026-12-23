@@ -143,6 +143,12 @@ run_maestro() {
   # Let tee drain before reading the log; it is reaped asynchronously from the substitution.
   sleep 1
 
+  # Android system log next to Maestro's debug output (uploaded as <platform>-debug-<widget>):
+  # app crashes, ANRs and network/TLS errors only show up here.
+  if [ "$status" -ne 0 ] && [ "$PLATFORM" == "android" ]; then
+    adb logcat -d -v threadtime > "$DEBUG_RUN_DIR/logcat.txt" 2>/dev/null || true
+  fi
+
   # Only a FAILED run: a passing flow may mention a driver error Maestro recovered from.
   if [ "$status" -ne 0 ] &&
      { [ "$status" -gt 128 ] || grep -qE "$MAESTRO_INFRA_PATTERNS" "$log_file" 2>/dev/null; }; then
@@ -231,31 +237,29 @@ restart_simulator() {
 set_status_bar() {
     echo "Setting status bar on Android Emulator..."
     adb root
-    adb shell "date -u 11010000" # Set time to 11:01 - due to some bug it always sets to 12:00
+    adb wait-for-device # `adb root` restarts adbd; don't let the commands below hit "device offline"
     adb shell svc wifi enable # Enable Wi-Fi
     adb shell svc data enable # Enable mobile data
     adb shell dumpsys battery set level 100 # Set battery level to 100%
     adb shell dumpsys battery set status 2 # Set battery status to charging
     adb reverse tcp:8080 tcp:8080 # Reverse port 8080
 
-    # Verify the status bar settings
-    retries=0
-    max_retries=5
-    while [ $retries -lt $max_retries ]; do
-        current_time=$(adb shell "date +%H:%M")
-        if [ "$current_time" == "00:00" ]; then
-            echo "Status bar set successfully."
-            break
-        else
-            echo "Retrying status bar settings..."
-            adb shell "date -u 11010000"
-            sleep 2
-            retries=$((retries + 1))
-        fi
-    done
+    # Fixed status bar (12:00, full battery/signal) for stable screenshots via SystemUI demo mode.
+    # Only the status bar is faked; the device clock stays real. This used to run `date -u 11010000`,
+    # which (MMDDhhmm) set the device date to 1 November 00:00 before every flow: HTTPS certificates
+    # issued after that date were "not yet valid", and the clock jumped back on every flow.
+    demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null 2>&1; }
+    adb shell settings put global sysui_demo_allowed 1
+    demo enter
+    demo clock -e hhmm 1200
+    demo battery -e level 100 -e plugged true
+    demo network -e wifi show -e level 4 -e fully false
+    demo network -e mobile show -e level 4 -e datatype none
 
-    if [ $retries -eq $max_retries ]; then
-        echo "Failed to set status bar after $max_retries attempts."
+    if [ "$(adb shell settings get global sysui_demo_allowed | tr -d '\r')" == "1" ]; then
+        echo "Status bar set successfully."
+    else
+        echo "Failed to enable status bar demo mode; screenshots will show the real clock."
     fi
 }
 
@@ -361,6 +365,13 @@ smoke_check() {
     fi
     # Keep this attempt's clip — a launch crash / blank screen here is exactly what we want to see.
     stop_recording keep
+    # Name a system "isn't responding" dialog in the job log, so the triage report can tell an
+    # emulator problem apart from a broken build.
+    if [ "$PLATFORM" == "android" ]; then
+      local anr_window
+      anr_window="$(adb shell dumpsys window 2>/dev/null | grep -o 'Application Not Responding: [A-Za-z0-9._]*' | head -1)"
+      [ -n "$anr_window" ] && echo "⚠️  System dialog on screen: $anr_window"
+    fi
     if [ "$attempt" -lt "$max_attempts" ]; then
       echo "⚠️  Smoke check attempt $attempt failed — resetting driver/simulator and retrying once."
       reset_device

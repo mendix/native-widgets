@@ -66,6 +66,15 @@ would fail.
     Mendix version. Node ESM, no external deps (uses global `fetch` + a small version
     comparator); run with the runner's preinstalled `node`. Fails loudly rather than
     silently pinning `master`.
+-   **triage-test-results.sh** — run by `aggregate-test-results`; writes a table of every
+    widget/JS shard to the run's Summary tab and classifies each red shard (screenshot
+    mismatch, app broken, emulator, runtime, missing artifact, driver, timeout, no runner).
+    Informational only: if the GitHub API is unavailable it prints a note and exits 0.
+    Run locally with `bash .github/scripts/triage-test-results.sh <owner/repo> <run_id>`.
+-   **flake-report.sh** — run weekly by the `FlakeReport` workflow; summarises the nightly
+    Native Pipeline runs per night and per shard, split into flake (failed, then passed on
+    the dispatcher's automatic retry) and persistent (failed again). Run locally with
+    `bash .github/scripts/flake-report.sh <owner/repo> [days]` (default 7 days).
 -   **mxbuild.Dockerfile** — Docker image for mxbuild.
 
 > The Mendix runtime for the test jobs is produced as a **portable app package**

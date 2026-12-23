@@ -651,7 +651,20 @@ jobs:
         with:
           java-version: 21
           distribution: temurin
-          cache: gradle
+      # Gradle cache (~3.5 GB): restored everywhere, but SAVED only outside pull requests (the
+      # nightly/manual runs on main and mx/** branches), which PRs can read as their base branch.
+      # setup-java's `cache: gradle` saved one per PR, and a few open PRs filled the repo's 10 GB
+      # cache quota and evicted everything else, including the AVD snapshot.
+      - name: "Restore Gradle cache"
+        id: gradle-cache
+        if: env.ANDROID_APK_CACHED != 'true'
+        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('native-template/**/*.gradle*', 'native-template/**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       # Install the NDK explicitly and cache it (keyed on the version detected from
       # native-template), instead of letting the gradle build download ~1GB every run.
@@ -689,10 +702,19 @@ jobs:
         # four (arm64-v8a, armeabi-v7a, x86, x86_64) — cuts the C/C++ build by ~75%.
         #
         # --build-cache turns on Gradle's local build cache (task-output content cache). It lives
-        # under ~/.gradle/caches/build-cache-1, already persisted by setup-java's `cache: gradle`,
+        # under ~/.gradle/caches/build-cache-1, persisted by the Gradle cache steps around this one,
         # so unchanged tasks (incl. RN libs' native compiles, which don't change run-to-run) are
         # reused instead of recompiled. Safe: a cache miss just rebuilds.
         run: ./gradlew assembleAppstoreDebug assembleAppstoreDebugAndroidTest -PreactNativeArchitectures=x86_64 --build-cache
+      - name: "Save Gradle cache"
+        # Not on pull_request: see "Restore Gradle cache".
+        if: env.ANDROID_APK_CACHED != 'true' && github.event_name != 'pull_request' && steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - name: "List APK files"
         if: env.ANDROID_APK_CACHED != 'true'
         run: |
@@ -917,11 +939,22 @@ jobs:
     # restore it instead of cold-booting (~1-2 min saved per shard). Pure speed optimization:
     # shards fall back to a cold boot on cache miss, so a failure here doesn't block tests.
     steps:
+      - name: "Check out code"
+        # Only needed for the local avd-cache-key action.
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+          sparse-checkout: .github/actions
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: "AVD cache key"
+        # Key includes the emulator + system image revisions: a snapshot saved by another emulator
+        # version can't be loaded, so a fixed key would keep restoring a useless snapshot.
+        id: avd-key
+        uses: ./.github/actions/avd-cache-key
       - name: "AVD cache"
         uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
         id: avd-cache
@@ -930,7 +963,7 @@ jobs:
             ~/.android/avd/*
             ~/.android/adb*
           # Keep in sync with the emulator config and the restore step in the test jobs.
-          key: avd-android-35-x86_64-google_apis-pixel
+          key: ${{ steps.avd-key.outputs.key }}
       - name: "Create AVD and generate snapshot for caching"
         if: steps.avd-cache.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
@@ -1007,15 +1040,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: "AVD cache key"
+        id: avd-key
+        uses: ./.github/actions/avd-cache-key
       - name: "Restore AVD snapshot"
         # Restore-only: the android-avd-cache job is the sole writer, so shards don't
-        # each try to re-save the same key. Must match that job's key.
+        # each try to re-save the same key. Same key action as that job, so keys match.
         uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
         with:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-android-35-x86_64-google_apis-pixel
+          key: ${{ steps.avd-key.outputs.key }}
       - name: "Run android tests"
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
         with:
@@ -1151,15 +1187,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: "AVD cache key"
+        id: avd-key
+        uses: ./.github/actions/avd-cache-key
       - name: "Restore AVD snapshot"
         # Restore-only: the android-avd-cache job is the sole writer, so shards don't
-        # each try to re-save the same key. Must match that job's key.
+        # each try to re-save the same key. Same key action as that job, so keys match.
         uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
         with:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-android-35-x86_64-google_apis-pixel
+          key: ${{ steps.avd-key.outputs.key }}
       - name: "Run android tests"
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
         with:

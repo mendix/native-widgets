@@ -6,10 +6,12 @@ permissions:
 
 on:
   schedule:
-    # Run main branch at 10:00 PM (22:00 UTC)
-    - cron: '0 22 * * *'
-    # Run mx/11.12.x branch at 4:00 AM UTC
-    - cron: '0 4 * * *'
+    # Off the top of the hour on purpose: GitHub delays scheduled runs at high-load times, the start of
+    # every hour most of all (these ran 3-7 h late at :00). Keep the strings in sync with determine-target.
+    # Run main branch at 22:17 UTC
+    - cron: '17 22 * * *'
+    # Run mx/11.12.x branch at 04:17 UTC
+    - cron: '17 4 * * *'
 
 jobs:
   # This job determines which branch to target based on the schedule
@@ -21,7 +23,7 @@ jobs:
     steps:
       - id: set-branch
         run: |
-          if [[ "${{ github.event.schedule }}" == "0 22 * * *" ]]; then
+          if [[ "${{ github.event.schedule }}" == "17 22 * * *" ]]; then
             echo "branch=main" >> $GITHUB_OUTPUT
             echo "run-name=Nightly Main Branch Pipeline" >> $GITHUB_OUTPUT
           else
@@ -43,8 +45,10 @@ jobs:
         with:
           script: |
             const targetBranch = '${{ needs.determine-target.outputs.target-branch }}';
-            const runName = '${{ needs.determine-target.outputs.run-name }}';
-            
+            // This dispatcher's run ID makes the name unique, so the run found below is the one this
+            // job dispatched, not a manual dispatch on the same branch a few minutes earlier/later.
+            const runName = `${{ needs.determine-target.outputs.run-name }} #${context.runId}`;
+
             console.log(`Triggering workflow on branch: ${targetBranch}`);
             
             const response = await github.rest.actions.createWorkflowDispatch({
@@ -85,7 +89,7 @@ jobs:
                 
                 const recentRun = runs.data.workflow_runs.find(run => {
                   const runDate = new Date(run.created_at);
-                  return runDate > tenMinutesAgo && run.event === 'workflow_dispatch';
+                  return runDate > tenMinutesAgo && run.event === 'workflow_dispatch' && run.display_title === runName;
                 });
                 
                 if (recentRun) {
@@ -161,6 +165,11 @@ jobs:
               
               // Only retry if this is the first attempt
               if (run.data.run_attempt === 1) {
+                // Wait before re-running: many failures are hosted macOS runners that were never
+                // assigned ("not acquired"), and an immediate retry lands in the same capacity dip.
+                const retryDelayMinutes = 45;
+                console.log(`Waiting ${retryDelayMinutes} min before retrying failed jobs...`);
+                await new Promise(resolve => setTimeout(resolve, retryDelayMinutes * 60000));
                 console.log(`Triggering retry for failed jobs on branch ${targetBranch}...`);
                 try {
                   await github.rest.actions.reRunWorkflowFailedJobs({

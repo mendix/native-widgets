@@ -3,11 +3,14 @@ appId: "${APP_ID}"
 - retry:
     maxRetries: 2
     commands:
+      # Runs on every retry, so a launcher dialog that popped up during the previous attempt is cleared.
+      - runFlow: DismissLauncherAnr.yaml
       - launchApp:
           clearState: true
           permissions:
             camera: allow
             notifications: allow
+      - runFlow: DismissLauncherAnr.yaml
       - extendedWaitUntil:
           visible: "Widgets menu"
           # 60s per attempt × 2 retries. Was 240s × 3 (= up to 12 min PER flow), which is what
