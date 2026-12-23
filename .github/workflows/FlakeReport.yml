@@ -1,0 +1,39 @@
+name: Nightly Flake Report
+
+# Weekly summary of the nightly Native Pipeline runs: which shards fail, whether the automatic
+# retry cleared them (flake) or not (persistent), and how many jobs never got a runner.
+# The report is written to this run's Summary tab.
+
+permissions:
+  actions: read
+  contents: read
+
+on:
+  schedule:
+    # Mondays 06:23 UTC, after the weekend's nightlies; off the top of the hour to avoid schedule delays.
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many days back to look"
+        required: false
+        default: "7"
+
+jobs:
+  flake-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: "Check out code"
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+          sparse-checkout: .github/scripts
+      - name: "Write flake report"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Via env, not inlined into the script, so the input can't inject shell.
+          DAYS: ${{ inputs.days || '7' }}
+        run: |
+          case "$DAYS" in ''|*[!0-9]*) echo "::error::days must be a number"; exit 1 ;; esac
+          bash .github/scripts/flake-report.sh "$GITHUB_REPOSITORY" "$DAYS" >> "$GITHUB_STEP_SUMMARY"
