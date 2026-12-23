@@ -1,7 +1,7 @@
 {
   "name": "line-chart-native",
   "widgetName": "LineChart",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -15,14 +15,18 @@
     "format": "pluggable-widgets-tools format",
     "release": "pluggable-widgets-tools release:native",
     "lint": "eslint --ext .jsx,.js,.ts,.tsx src/",
-    "test": "pluggable-widgets-tools test:unit:native",
+    "test": "jest --config jest.config.js",
     "version": "pnpm release"
   },
   "dependencies": {
     "@mendix/piw-utils-internal": "*",
-    "victory-native": "36.9.2"
+    "d3-scale": "4.0.2",
+    "d3-shape": "3.2.0",
+    "react-native-svg": "15.15.4"
   },
   "devDependencies": {
-    "@mendix/pluggable-widgets-tools": "*"
+    "@mendix/pluggable-widgets-tools": "*",
+    "@types/d3-scale": "4.0.9",
+    "@types/d3-shape": "3.2.0"
   }
 }
