@@ -651,7 +651,20 @@ jobs:
         with:
           java-version: 21
           distribution: temurin
-          cache: gradle
+      # Gradle cache (~3.5 GB): restored everywhere, but SAVED only outside pull requests (the
+      # nightly/manual runs on main and mx/** branches), which PRs can read as their base branch.
+      # setup-java's `cache: gradle` saved one per PR, and a few open PRs filled the repo's 10 GB
+      # cache quota and evicted everything else, including the AVD snapshot.
+      - name: "Restore Gradle cache"
+        id: gradle-cache
+        if: env.ANDROID_APK_CACHED != 'true'
+        uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('native-template/**/*.gradle*', 'native-template/**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       # Install the NDK explicitly and cache it (keyed on the version detected from
       # native-template), instead of letting the gradle build download ~1GB every run.
@@ -689,10 +702,19 @@ jobs:
         # four (arm64-v8a, armeabi-v7a, x86, x86_64) — cuts the C/C++ build by ~75%.
         #
         # --build-cache turns on Gradle's local build cache (task-output content cache). It lives
-        # under ~/.gradle/caches/build-cache-1, already persisted by setup-java's `cache: gradle`,
+        # under ~/.gradle/caches/build-cache-1, persisted by the Gradle cache steps around this one,
         # so unchanged tasks (incl. RN libs' native compiles, which don't change run-to-run) are
         # reused instead of recompiled. Safe: a cache miss just rebuilds.
         run: ./gradlew assembleAppstoreDebug assembleAppstoreDebugAndroidTest -PreactNativeArchitectures=x86_64 --build-cache
+      - name: "Save Gradle cache"
+        # Not on pull_request: see "Restore Gradle cache".
+        if: env.ANDROID_APK_CACHED != 'true' && github.event_name != 'pull_request' && steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - name: "List APK files"
         if: env.ANDROID_APK_CACHED != 'true'
         run: |
