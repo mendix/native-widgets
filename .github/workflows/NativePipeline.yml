@@ -917,11 +917,22 @@ jobs:
     # restore it instead of cold-booting (~1-2 min saved per shard). Pure speed optimization:
     # shards fall back to a cold boot on cache miss, so a failure here doesn't block tests.
     steps:
+      - name: "Check out code"
+        # Only needed for the local avd-cache-key action.
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+          sparse-checkout: .github/actions
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: "AVD cache key"
+        # Key includes the emulator + system image revisions: a snapshot saved by another emulator
+        # version can't be loaded, so a fixed key would keep restoring a useless snapshot.
+        id: avd-key
+        uses: ./.github/actions/avd-cache-key
       - name: "AVD cache"
         uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
         id: avd-cache
@@ -930,7 +941,7 @@ jobs:
             ~/.android/avd/*
             ~/.android/adb*
           # Keep in sync with the emulator config and the restore step in the test jobs.
-          key: avd-android-35-x86_64-google_apis-pixel
+          key: ${{ steps.avd-key.outputs.key }}
       - name: "Create AVD and generate snapshot for caching"
         if: steps.avd-cache.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
@@ -1007,15 +1018,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: "AVD cache key"
+        id: avd-key
+        uses: ./.github/actions/avd-cache-key
       - name: "Restore AVD snapshot"
         # Restore-only: the android-avd-cache job is the sole writer, so shards don't
-        # each try to re-save the same key. Must match that job's key.
+        # each try to re-save the same key. Same key action as that job, so keys match.
         uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
         with:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-android-35-x86_64-google_apis-pixel
+          key: ${{ steps.avd-key.outputs.key }}
       - name: "Run android tests"
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
         with:
@@ -1151,15 +1165,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: "AVD cache key"
+        id: avd-key
+        uses: ./.github/actions/avd-cache-key
       - name: "Restore AVD snapshot"
         # Restore-only: the android-avd-cache job is the sole writer, so shards don't
-        # each try to re-save the same key. Must match that job's key.
+        # each try to re-save the same key. Same key action as that job, so keys match.
         uses: actions/cache/restore@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5
         with:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-android-35-x86_64-google_apis-pixel
+          key: ${{ steps.avd-key.outputs.key }}
       - name: "Run android tests"
         uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
         with:
