@@ -1,6 +1,6 @@
 # AGENTS.md: contributing to native-widgets
 
-This is the contributor guide for AI coding assistants and people. It describes how to work in this repository. The package overview is in `README.md` and the prerequisites are in `CONTRIBUTING.md`.
+This is the contributor guide for AI coding assistants and people. It describes how to work in this repository. The package overview is in `README.md` and the prerequisites are in its "Prerequisites" section.
 
 This repository holds the Mendix native widgets and JavaScript actions that ship in the Native Mobile Resources module, plus the tools that build them. You are on the `mx/11.12.x` line.
 
@@ -13,14 +13,14 @@ This repository holds the Mendix native widgets and JavaScript actions that ship
 -   Check every widget change on Android, iOS and a tablet before you call it done.
 -   Never commit secrets, keystores or Firebase files. The only tracked Firebase file is the end-to-end test configuration under `configs/e2e/`; do not add others.
 
-<!-- Sources: package.json scripts, .husky/*, .github/workflows/MarketplaceRelease.yml (tag trigger), README.md. Verified 2026-12-14 on main, mx/11.12.x and mx/11.6.x. -->
+<!-- Sources: package.json scripts, .husky/*, .github/workflows/MarketplaceRelease.yml (tag trigger), README.md. -->
 
 ## Setup and commands
 
 -   Install: `pnpm install` (the `prepare` step installs husky).
 -   Build the shared internal utilities first on a fresh clone: `pnpm build:internal-utils`.
 -   One package: `pnpm --filter <package-name> build`, `lint` or `test`. All packages: `pnpm build`, `pnpm lint`, `pnpm test`.
--   Format is applied on commit (`pnpm format` runs Prettier on staged files). Prettier uses 4 spaces and keeps Markdown prose as written.
+-   Format is applied on commit (`pnpm format` runs Prettier on staged files). The Prettier settings are in `prettier.config.js`.
 -   Warning: `pnpm reinstall` runs `git clean -dfx` and deletes every untracked file. Do not run it unless you mean it.
 -   End-to-end tests run on devices through Maestro (`maestro/`, `configs/e2e/`). Do not start them from a session.
 
@@ -29,7 +29,7 @@ This repository holds the Mendix native widgets and JavaScript actions that ship
 ## Layout
 
 -   `packages/pluggableWidgets/*`: one folder per widget (`src`, `typings`, `e2e`, `CHANGELOG.md`, `package.json`).
--   `packages/jsActions/*`: JavaScript actions (`mobile-resources-native`, `nanoflow-actions-native`).
+-   `packages/jsActions/*`: JavaScript action packages, one folder each.
 -   `packages/modules/*`: module sources. `packages/tools/*`: internal utilities shared by the widgets.
 -   `scripts/`: release, validation and build scripts. `configs/`: e2e and rollup configuration. `.github/workflows/`: CI and release.
 
@@ -42,7 +42,7 @@ This repository holds the Mendix native widgets and JavaScript actions that ship
 ## Changing a widget or action
 
 -   Keep `version` in `package.json` and in `src/package.xml` the same. Bump only when a release is planned with a maintainer.
--   Add the change to the package `CHANGELOG.md` under `## [Unreleased]`. Use the Keep a Changelog headings (`Added`, `Changed`, `Fixed`, `Removed`). Write a user-facing sentence and use no backticks.
+-   Add the change to the package `CHANGELOG.md` under `## [Unreleased]`. Use the headings listed in `CHANGELOG-template.md`. Write a user-facing sentence and use no backticks.
 -   Generated typings (`typings/*Props.d.ts`) come from `src/*.xml`. Edit the XML and rebuild; never edit the generated file.
 -   Add or update unit tests and snapshots with the change. Run the package tests before you commit.
 -   Adding or changing a native dependency triggers a check at commit time (`validate-native-dependencies`). Do not bypass it; explain the dependency in the pull request.
@@ -54,7 +54,7 @@ This repository holds the Mendix native widgets and JavaScript actions that ship
 
 -   Conventional commits, checked by commitlint on `commit-msg`: `type(scope): subject`. The scope is the package folder name, for example `fix(gallery-native): enable pull to refresh`.
 -   Stage with `git add <paths>`, then commit. Do not use `git commit -a` or commit on a protected branch.
--   Fill in the pull request template. The title format is `[XX-000]: description` when your team uses ticket keys.
+-   Fill in the pull request template (`.github/pull_request_template.md`); it gives the title format.
 
 ## Changes that ripple
 
@@ -64,7 +64,7 @@ This repository holds the Mendix native widgets and JavaScript actions that ship
 
 ## Releases
 
-Maintainers only. Release tags (`*-native-v*`) start the Marketplace workflow. Do not create tags, run `pnpm release*`, `pnpm create-modules` or `pnpm release:marketplace`, and do not start release workflows.
+Maintainers only. Release tags start the Marketplace workflow (`.github/workflows/MarketplaceRelease.yml` has the tag pattern). Do not create tags, run `pnpm release*`, `pnpm create-modules` or `pnpm release:marketplace`, and do not start release workflows.
 
 ## Area guides (`.claude/rules/`, loaded when you touch matching files)
 
