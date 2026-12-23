@@ -1,0 +1,57 @@
+name: "AVD snapshot cache key"
+description: >
+  Install the emulator and system image the same way reactivecircus/android-emulator-runner does, then build an AVD cache key from their installed revisions. The runner action always installs the latest emulator, and a snapshot saved by an older emulator is rejected ("incompatible snapshot version"), so a fixed key keeps restoring a snapshot that can never load and every shard cold-boots.
+inputs:
+  api-level:
+    description: "Android API level of the system image"
+    required: false
+    default: "35"
+  target:
+    description: "System image target"
+    required: false
+    default: "google_apis"
+  arch:
+    description: "System image architecture"
+    required: false
+    default: "x86_64"
+  profile:
+    description: "AVD hardware profile"
+    required: false
+    default: "pixel"
+outputs:
+  key:
+    description: "Cache key for ~/.android/avd, unique per emulator + system image revision"
+    value: ${{ steps.key.outputs.key }}
+runs:
+  using: "composite"
+  steps:
+    - name: "Install emulator and system image, compute cache key"
+      id: key
+      shell: bash
+      env:
+        API_LEVEL: ${{ inputs.api-level }}
+        TARGET: ${{ inputs.target }}
+        ARCH: ${{ inputs.arch }}
+        PROFILE: ${{ inputs.profile }}
+      run: |
+        set -uo pipefail
+        SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+        SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+        [ -x "$SDKMANAGER" ] || SDKMANAGER="sdkmanager"
+        IMAGE="system-images;android-${API_LEVEL};${TARGET};${ARCH}"
+
+        # Same packages and channel the emulator-runner action installs, so its own install later is a no-op
+        # and the revisions read below are the ones that will actually run.
+        yes | "$SDKMANAGER" --licenses > /dev/null || true
+        "$SDKMANAGER" --install emulator "$IMAGE" --channel=0 > /dev/null \
+          || echo "::warning::sdkmanager install failed; cache key falls back to 'unknown' revisions"
+
+        revision() {
+          sed -n 's/^Pkg\.Revision=//p' "$1" 2>/dev/null | tr -d '\r' | head -1
+        }
+        EMU_REV="$(revision "$SDK/emulator/source.properties")"
+        IMG_REV="$(revision "$SDK/system-images/android-${API_LEVEL}/${TARGET}/${ARCH}/source.properties")"
+
+        KEY="avd-android-${API_LEVEL}-${ARCH}-${TARGET}-${PROFILE}-emu${EMU_REV:-unknown}-img${IMG_REV:-unknown}"
+        echo "AVD cache key: $KEY"
+        echo "key=$KEY" >> "$GITHUB_OUTPUT"
