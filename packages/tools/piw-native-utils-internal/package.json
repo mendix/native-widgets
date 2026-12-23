@@ -20,7 +20,7 @@
     "prebuild": "rimraf dist",
     "build": "tsc",
     "lint": "eslint --ext .jsx,.js,.ts,.tsx src/",
-    "test": "pluggable-widgets-tools test:unit:native",
+    "test": "jest --config ../../../jest.native-d3.config.js",
     "prepare": "pnpm build",
     "postinstall": "pnpm build"
   },
