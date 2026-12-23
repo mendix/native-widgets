@@ -6,7 +6,7 @@ paths:
 
 Purpose: how to write a package `CHANGELOG.md` (and the template for a new one).
 
--   Format: Keep a Changelog. Add entries under `## [Unreleased]` with the headings `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`. `CHANGELOG-template.md` at the root is the template for a new package.
+-   Format: Keep a Changelog. Add entries under `## [Unreleased]` with the headings listed in `CHANGELOG-template.md`, the template for a new package at the root.
 -   Write one user-facing sentence per change, for example "We fixed an issue where ...". Do not use backticks in a changelog: release tooling copies the text into release notes.
 -   Never add a version heading or a date; the release process turns `[Unreleased]` into a version section.
 -   A change under `packages/*/*/src/**` needs an entry in that package's `CHANGELOG.md`. Dependency-only or CI-only changes do not.
