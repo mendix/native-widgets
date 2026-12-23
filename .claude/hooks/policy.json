@@ -1,0 +1,56 @@
+{
+    "schemaVersion": 1,
+    "defaultBranch": "main",
+    "protectedBranches": ["main", "master", "mx/**", "release/**"],
+    "commands": [
+        {
+            "script": "reinstall",
+            "decision": "ask",
+            "reason": "runs git clean -dfx and deletes untracked files"
+        },
+        {
+            "script": "version",
+            "decision": "ask",
+            "reason": "bumps package versions"
+        },
+        {
+            "script": "release",
+            "decision": "ask",
+            "reason": "runs the release build of every package"
+        },
+        {
+            "script": "release:marketplace",
+            "decision": "deny",
+            "reason": "publishes to the Marketplace; maintainers only"
+        },
+        {
+            "script": "release-github:widget",
+            "decision": "deny",
+            "reason": "creates a widget release; maintainers only"
+        },
+        {
+            "script": "create-modules",
+            "decision": "deny",
+            "reason": "builds the release modules; maintainers only"
+        }
+    ],
+    "bypassMarkers": [
+        {
+            "text": "NATIVE_DEPENDENCY_APPROVED",
+            "reason": "skips the native dependency check"
+        }
+    ],
+    "secretScan": {
+        "skipPaths": ["configs/e2e/google-services.json"]
+    },
+    "conventions": {
+        "commit": "conventional",
+        "commitScope": "package folder name",
+        "changelog": [
+            {
+                "paths": "packages/*/*/src/**",
+                "file": "<package>/CHANGELOG.md"
+            }
+        ]
+    }
+}

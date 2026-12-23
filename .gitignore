@@ -32,3 +32,8 @@ maestro/debug
 .pnpmfile.js
 
 .java-version
+
+# Claude Code personal files
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/worktrees/
