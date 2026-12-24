@@ -20,12 +20,18 @@
     "prebuild": "rimraf dist",
     "build": "tsc",
     "lint": "eslint --ext .jsx,.js,.ts,.tsx src/",
-    "test": "pluggable-widgets-tools test:unit:native",
+    "test": "jest --config ../../../jest.native.config.js",
     "prepare": "pnpm build",
     "postinstall": "pnpm build"
   },
+  "dependencies": {
+    "d3-scale": "4.0.2",
+    "d3-shape": "3.2.0"
+  },
   "devDependencies": {
     "@mendix/pluggable-widgets-tools": "*",
+    "@types/d3-scale": "4.0.9",
+    "@types/d3-shape": "3.2.0",
     "rimraf": "^6.1.2"
   }
 }
