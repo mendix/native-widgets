@@ -47,3 +47,4 @@ export {
     warningMessagePrefix
 } from "./axisTitles";
 export { ChartAxisTitles, ChartAxisTitlesProps } from "./ChartAxisTitles";
+export { LineInterpolation, linePath } from "./linePath";

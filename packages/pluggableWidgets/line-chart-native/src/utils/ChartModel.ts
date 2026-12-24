@@ -1,5 +1,3 @@
-import { curveCatmullRom, curveLinear, line } from "d3-shape";
-
 import {
     NumericAxis,
     Padding,
@@ -8,6 +6,7 @@ import {
     domainFromExtent,
     estimateTextWidth,
     layoutAxes,
+    linePath,
     plotRect
 } from "@mendix/piw-native-utils-internal/charts";
 
@@ -159,16 +158,7 @@ export function buildChartModel(input: ChartModelInput): ChartModel {
             py[i] = yAxis.toPixel(ys[i]);
         }
 
-        const indices = Array.from({ length: n }, (_, i) => i);
-        const path =
-            n < 2
-                ? ""
-                : line<number>()
-                      .x(i => px[i])
-                      .y(i => py[i])
-                      .defined(i => isFinite(px[i]) && isFinite(py[i]))
-                      .curve(s.interpolation === "catmullRom" ? curveCatmullRom : curveLinear)
-                      .digits(1)(indices) ?? "";
+        const path = linePath(px, py, s.interpolation);
 
         let markerPoints = new Float64Array(0);
         if (s.markers) {
