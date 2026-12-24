@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+-   The chart legend now updates when its colours or styles change, and an invalid dashArray draws a solid line.
+
 ### Changed
 
 -   We replaced the chart library (victory-native) with react-native-svg and d3. Charts with many data points now render much faster.
