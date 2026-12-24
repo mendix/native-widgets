@@ -15,7 +15,7 @@
     "format": "pluggable-widgets-tools format",
     "release": "pluggable-widgets-tools release:native",
     "lint": "eslint --ext .jsx,.js,.ts,.tsx src/",
-    "test": "jest --config ../../../jest.native-d3.config.js",
+    "test": "jest --config ../../../jest.native.config.js",
     "version": "pnpm release"
   },
   "dependencies": {
