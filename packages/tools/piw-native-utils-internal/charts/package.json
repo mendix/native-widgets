@@ -1,0 +1,7 @@
+{
+  "name": "@mendix/piw-native-utils-internal-charts",
+  "private": true,
+  "main": "../dist/charts/index.js",
+  "types": "../dist/charts/index.d.ts",
+  "sideEffects": false
+}

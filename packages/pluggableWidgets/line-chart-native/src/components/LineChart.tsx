@@ -1,7 +1,7 @@
 import { ReactElement, useMemo, useCallback, useState } from "react";
 import { View, LayoutChangeEvent, Text } from "react-native";
 
-import { extractStyles } from "@mendix/pluggable-widgets-tools";
+import { ChartAxisTitles } from "@mendix/piw-native-utils-internal/charts";
 
 import { Legend } from "./Legend";
 import { SvgChartSeries, SvgLineChart } from "./SvgLineChart";
@@ -145,51 +145,6 @@ export function LineChart(props: LineChartProps): ReactElement | null {
 
     const [firstSeries] = lines;
 
-    const axisLabelStyles = useMemo(() => {
-        const [extractedXAxisLabelStyle, xAxisLabelStyle] = extractStyles(style.xAxis?.label, ["relativePositionGrid"]);
-        const [extractedYAxisLabelStyle, yAxisLabelStyle] = extractStyles(style.yAxis?.label, ["relativePositionGrid"]);
-
-        if (
-            !(
-                extractedXAxisLabelStyle.relativePositionGrid === "bottom" ||
-                extractedXAxisLabelStyle.relativePositionGrid === "right"
-            )
-        ) {
-            if (extractedXAxisLabelStyle.relativePositionGrid !== undefined) {
-                console.warn(
-                    `${warningMessagePrefix}nvalid value for X axis label style property, relativePositionGrid, valid values are "bottom" and "right".`
-                );
-            }
-
-            extractedXAxisLabelStyle.relativePositionGrid = "bottom";
-        }
-
-        if (
-            !(
-                extractedYAxisLabelStyle.relativePositionGrid === "top" ||
-                extractedYAxisLabelStyle.relativePositionGrid === "left"
-            )
-        ) {
-            if (extractedYAxisLabelStyle.relativePositionGrid !== undefined) {
-                console.warn(
-                    `${warningMessagePrefix}nvalid value for Y axis label style property, relativePositionGrid, valid values are "top" and "left".`
-                );
-            }
-
-            extractedYAxisLabelStyle.relativePositionGrid = "top";
-        }
-
-        return {
-            extractedXAxisLabelStyle,
-            xAxisLabelStyle,
-            extractedYAxisLabelStyle,
-            yAxisLabelStyle
-        };
-    }, [style, warningMessagePrefix]);
-
-    const xAxisLabelComponent = xAxisLabel ? <Text style={axisLabelStyles.xAxisLabelStyle}>{xAxisLabel}</Text> : null;
-    const yAxisLabelComponent = yAxisLabel ? <Text style={axisLabelStyles.yAxisLabelStyle}>{yAxisLabel}</Text> : null;
-
     const [chartDimensions, setChartDimensions] = useState<{ height?: number; width?: number }>();
 
     const updateChartDimensions = useCallback(
@@ -257,37 +212,27 @@ export function LineChart(props: LineChartProps): ReactElement | null {
                 <Text style={style.errorMessage}>{dataTypesResult.message}</Text>
             ) : (
                 <View style={style.chart}>
-                    <View style={{ flex: 1 }}>
-                        {axisLabelStyles.extractedYAxisLabelStyle.relativePositionGrid === "top"
-                            ? yAxisLabelComponent
-                            : null}
-                        <View style={{ flex: 1, flexDirection: "row" }}>
-                            {axisLabelStyles.extractedYAxisLabelStyle.relativePositionGrid === "left"
-                                ? yAxisLabelComponent
-                                : null}
-
-                            <View onLayout={updateChartDimensions} style={{ flex: 1 }}>
-                                {chartDimensions?.width && chartDimensions.height && model && svgSeries ? (
-                                    <SvgLineChart
-                                        width={chartDimensions.width}
-                                        height={chartDimensions.height}
-                                        model={model}
-                                        gridStyle={chartStyles.grid}
-                                        xAxisStyle={chartStyles.x}
-                                        yAxisStyle={chartStyles.y}
-                                        series={svgSeries}
-                                    />
-                                ) : null}
-                            </View>
-
-                            {axisLabelStyles.extractedXAxisLabelStyle.relativePositionGrid === "right"
-                                ? xAxisLabelComponent
-                                : null}
+                    <ChartAxisTitles
+                        xTitle={xAxisLabel}
+                        yTitle={yAxisLabel}
+                        xStyle={style.xAxis?.label}
+                        yStyle={style.yAxis?.label}
+                        warningPrefix={warningPrefix}
+                    >
+                        <View onLayout={updateChartDimensions} style={{ flex: 1 }}>
+                            {chartDimensions?.width && chartDimensions.height && model && svgSeries ? (
+                                <SvgLineChart
+                                    width={chartDimensions.width}
+                                    height={chartDimensions.height}
+                                    model={model}
+                                    gridStyle={chartStyles.grid}
+                                    xAxisStyle={chartStyles.x}
+                                    yAxisStyle={chartStyles.y}
+                                    series={svgSeries}
+                                />
+                            ) : null}
                         </View>
-                        {axisLabelStyles.extractedXAxisLabelStyle.relativePositionGrid === "bottom"
-                            ? xAxisLabelComponent
-                            : null}
-                    </View>
+                    </ChartAxisTitles>
 
                     {showLegend ? (
                         <Legend style={style.legend} items={lines} itemColors={normalizedLineColors} />
