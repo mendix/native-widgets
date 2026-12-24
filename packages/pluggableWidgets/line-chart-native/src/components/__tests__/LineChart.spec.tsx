@@ -1,5 +1,6 @@
 import { act, render } from "@testing-library/react-native";
 import { View } from "react-native";
+import { Line, Path } from "react-native-svg";
 
 import { LineChart, LineChartProps, LineChartSeries } from "../LineChart";
 import { defaultLineChartStyle } from "../../ui/Styles";
@@ -219,5 +220,140 @@ describe("LineChart (SVG renderer)", () => {
         expect(() => renderChart({ lines: [flat] })).not.toThrow();
         expect(() => renderChart({ lines: [single] })).not.toThrow();
         expect(() => renderChart({ lines: [empty] })).not.toThrow();
+    });
+
+    describe("dashArray keeps SVG lengths with units (regression: they used to become solid lines)", () => {
+        type SvgProps = { props: Record<string, unknown> };
+        const dashed = (c: ReturnType<typeof render>): SvgProps[] =>
+            (c.UNSAFE_getAllByType(Path) as unknown as SvgProps[]).filter(p => p.props.fill === "none");
+        const lineStyleWith = (dashArray: string): typeof defaultLineChartStyle => ({
+            ...defaultLineChartStyle,
+            lines: { customLineStyles: { k: { line: { dashArray } } } }
+        });
+        const custom = (): LineChartSeries => numericSeries(7, { lineStyle: "custom", customLineStyle: "k" });
+
+        it.each([
+            ["5,5", ["5", "5"]],
+            ["5% 3%", ["5%", "3%"]],
+            ["5px 3px", ["5px", "3px"]],
+            ["1em, 2em", ["1em", "2em"]]
+        ])("draws line.dashArray %j with the lengths %j", (dashArray, expected) => {
+            const [line] = dashed(renderChart({ style: lineStyleWith(dashArray), lines: [custom()] }));
+
+            expect(line.props.strokeDasharray).toEqual(expected);
+        });
+
+        it("draws grid.dashArray and axis dashArray with units too", () => {
+            const style = {
+                ...defaultLineChartStyle,
+                grid: { ...defaultLineChartStyle.grid, lineColor: "silver", dashArray: "5% 3%" },
+                xAxis: { lineColor: "red", dashArray: "5px 3px" },
+                yAxis: { lineColor: "blue", dashArray: "2pt 1pt" }
+            };
+            const lines = (renderChart({ style }).UNSAFE_getAllByType(Line) as unknown as SvgProps[]).map(l => l.props);
+
+            expect(lines.filter(l => l.stroke === "silver").map(l => l.strokeDasharray)).toContainEqual(["5%", "3%"]);
+            expect(lines.find(l => l.stroke === "red")?.strokeDasharray).toEqual(["5px", "3px"]);
+            expect(lines.find(l => l.stroke === "blue")?.strokeDasharray).toEqual(["2pt", "1pt"]);
+        });
+
+        it("still draws a solid line when the dash array is not valid", () => {
+            const [line] = dashed(renderChart({ style: lineStyleWith("5xx 3xx"), lines: [custom()] }));
+
+            expect(line.props.strokeDasharray).toBeUndefined();
+        });
+    });
+
+    describe("axis titles (xAxisLabel / yAxisLabel) and relativePositionGrid", () => {
+        type Json = { type: string; props?: Record<string, unknown>; children?: Array<Json | string> | null };
+        const withLabels = (x?: string, y?: string): typeof defaultLineChartStyle => ({
+            ...defaultLineChartStyle,
+            xAxis: { label: { relativePositionGrid: x as never, color: "teal" } },
+            yAxis: { label: { relativePositionGrid: y as never, color: "navy" } }
+        });
+        // where the two titles are: in the outer column (above or below the chart) or in the row beside it
+        const positions = (c: ReturnType<typeof render>): { x: string; y: string } => {
+            const isRow = (n: Json | string): boolean =>
+                typeof n !== "string" && n.type === "View" && JSON.stringify(n.props ?? {}).includes('"row"');
+            // the titles' container is the node that has the chart's row among its children
+            const findOuter = (n: Json | string): Json | undefined => {
+                if (typeof n === "string") {
+                    return undefined;
+                }
+                if ((n.children ?? []).some(isRow)) {
+                    return n;
+                }
+                for (const child of n.children ?? []) {
+                    const found = findOuter(child);
+                    if (found) {
+                        return found;
+                    }
+                }
+                return undefined;
+            };
+            const outer = (findOuter(c.toJSON() as unknown as Json)?.children ?? []) as Array<Json | string>;
+            const row = outer.find(isRow) as Json;
+            const rowChildren = (row.children ?? []) as Json[];
+            const text = (n: Json | string | undefined): string | undefined =>
+                n !== undefined && typeof n !== "string" && n.type === "Text" ? String(n.children?.[0]) : undefined;
+            const find = (title: string): string => {
+                if (text(outer[0]) === title) {
+                    return "top";
+                }
+                if (text(outer[outer.length - 1]) === title) {
+                    return "bottom";
+                }
+                if (text(rowChildren[0]) === title) {
+                    return "left";
+                }
+                if (text(rowChildren[rowChildren.length - 1]) === title) {
+                    return "right";
+                }
+                return "missing";
+            };
+            return { x: find("Month"), y: find("Sessions") };
+        };
+        const labelled = (
+            style: typeof defaultLineChartStyle,
+            extra: Partial<LineChartProps> = {}
+        ): ReturnType<typeof render> => renderChart({ style, xAxisLabel: "Month", yAxisLabel: "Sessions", ...extra });
+
+        it("puts the X title under the chart and the Y title above it by default", () => {
+            expect(positions(labelled(defaultLineChartStyle))).toEqual({ x: "bottom", y: "top" });
+        });
+
+        it.each([
+            ["bottom", "top"],
+            ["bottom", "left"],
+            ["right", "top"],
+            ["right", "left"]
+        ])("places the X title %s and the Y title %s of the chart", (x, y) => {
+            expect(positions(labelled(withLabels(x, y)))).toEqual({ x, y });
+        });
+
+        it("warns about a wrong position with the widget's name, and uses the default place", () => {
+            const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+            const result = positions(labelled(withLabels("top", "bottom"), { warningPrefix: "[my-chart]: " }));
+
+            expect(result).toEqual({ x: "bottom", y: "top" });
+            expect(warn).toHaveBeenCalledWith(
+                '[my-chart]: invalid value for X axis label style property, relativePositionGrid, valid values are "bottom" and "right".'
+            );
+            expect(warn).toHaveBeenCalledWith(
+                '[my-chart]: invalid value for Y axis label style property, relativePositionGrid, valid values are "top" and "left".'
+            );
+            warn.mockRestore();
+        });
+
+        it("styles the titles with the label style, not with relativePositionGrid", () => {
+            const c = labelled(withLabels("right", "left"));
+            const texts = c.UNSAFE_getAllByType(require("react-native").Text);
+            const styleOf = (title: string): Record<string, unknown> =>
+                texts.find(t => t.props.children === title)?.props.style as Record<string, unknown>;
+
+            expect(styleOf("Month")).toMatchObject({ color: "teal" });
+            expect(styleOf("Sessions")).toMatchObject({ color: "navy" });
+            expect(styleOf("Month")).not.toHaveProperty("relativePositionGrid");
+        });
     });
 });
