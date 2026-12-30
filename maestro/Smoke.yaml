@@ -4,11 +4,13 @@ appId: "${APP_ID}"
 # launch and render the "Widgets menu", the build/bundle is fundamentally broken and every
 # flow would fail the same way. Bail in ~1.5 min instead of grinding 8-9 flows × retries up
 # to the job timeout. Short timeout + NO retry block on purpose — this is the cheap probe.
+- runFlow: DismissLauncherAnr.yaml
 - launchApp:
     clearState: true
     permissions:
       camera: allow
       notifications: allow
+- runFlow: DismissLauncherAnr.yaml
 - extendedWaitUntil:
     visible: "Widgets menu"
     timeout: 60000

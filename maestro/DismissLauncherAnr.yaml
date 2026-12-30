@@ -1,0 +1,14 @@
+appId: "${APP_ID}"
+---
+# On the 2-core CI emulator the home app (Pixel Launcher) sometimes stops responding right after boot.
+# Its "isn't responding" system dialog then covers our app, so Maestro can't see "Widgets menu" even
+# though the app rendered fine, and the smoke check / precondition fails. "Close app" kills only the
+# launcher (Android restarts it); our app stays in the foreground.
+# Only the launcher's dialog is matched on purpose: if the app under test stops responding, the flow
+# must still fail. Costs ~2s per call when no dialog is shown.
+- runFlow:
+    when:
+      platform: Android
+      visible: "Pixel Launcher isn't responding"
+    commands:
+      - tapOn: "Close app"

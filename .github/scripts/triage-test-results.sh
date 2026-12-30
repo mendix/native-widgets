@@ -20,16 +20,40 @@ REPO="${1:-${GITHUB_REPOSITORY:?repo required}}"
 RUN_ID="${2:-${GITHUB_RUN_ID:?run_id required}}"
 
 # Pull every shard job (with its steps) once.
-jobs_json="$(gh api --paginate \
-  "repos/${REPO}/actions/runs/${RUN_ID}/jobs?per_page=100" \
-  --jq '[.jobs[] | select(.name | test("widget-tests|js-tests"))]' \
-  | jq -s 'add // []')"
+# per_page=30, not 100: a full run has ~90 jobs with all their steps, and the 100-per-page
+# response for that reliably comes back as HTTP 502. Retry transient 5xx a few times too.
+fetch_jobs() {
+  gh api --paginate \
+    "repos/${REPO}/actions/runs/${RUN_ID}/jobs?per_page=30" \
+    --jq '[.jobs[] | select(.name | test("widget-tests|js-tests"))]' \
+    | jq -s 'add // []'
+}
+jobs_json=""
+for attempt in 1 2 3; do
+  if jobs_json="$(fetch_jobs)"; then
+    break
+  fi
+  jobs_json=""
+  echo "Fetching jobs failed (attempt ${attempt}/3)" >&2
+  [ "$attempt" -lt 3 ] && sleep $((attempt * 10))
+done
+# This report is informational: an API outage must not turn an otherwise-green run red.
+if [ -z "$jobs_json" ]; then
+  echo "## Native widget E2E results"
+  echo ""
+  echo "⚠️ Could not fetch the job list from the GitHub API, so no triage table this time. Check each shard's result on the run page."
+  exit 0
+fi
 
 # Cache the per-job log lookups so we hit the API at most once per failing shard.
+# Job logs contain ANSI colour codes; newer gh refuses to print those without
+# --allow-escape-sequences (it outputs nothing), older gh doesn't know the flag.
 fetch_log() {
   local job_id="$1" cache
   cache="$(mktemp)"
-  gh api "repos/${REPO}/actions/jobs/${job_id}/logs" >"$cache" 2>/dev/null || true
+  gh api --allow-escape-sequences "repos/${REPO}/actions/jobs/${job_id}/logs" >"$cache" 2>/dev/null \
+    || gh api "repos/${REPO}/actions/jobs/${job_id}/logs" >"$cache" 2>/dev/null \
+    || true
   printf '%s' "$cache"
 }
 
@@ -39,6 +63,9 @@ classify_test_step() {
   local log="$1"
   if grep -qiE 'Error reading Zip content from a SeekableByteChannel|could not connect to TCP port 5554|Timeout waiting for emulator|emulator: ERROR' "$log"; then
     echo '📵 Android emulator/adb never booted — corrupt system image (infra flake, re-run)'
+  elif grep -qE 'Smoke check FAILED' "$log" && grep -qE 'System dialog on screen: Application Not Responding' "$log"; then
+    # smoke_check prints this line when a system "isn't responding" dialog covered the screen.
+    echo '📵 System "not responding" dialog covered the app — emulator flake (re-run)'
   elif grep -qE 'Smoke check FAILED' "$log"; then
     echo '🚬 App did not launch — smoke check failed (build/bundle broken)'
   elif grep -qiE 'threshold not met|Screenshot comparison failed|Comparison error: Assert screenshot' "$log"; then
@@ -62,7 +89,13 @@ triage_job() {
     success) printf '—\tnone'; return ;;
     skipped) printf '—\tnone'; return ;;
     cancelled)
-      printf '⏱ Timed out — hit the per-shard timeout-minutes cap (slow/wedged shard)\tflake'
+      # A job GitHub never assigned a runner to has no runner name and no steps
+      # ("The job was not acquired by Runner of type hosted even after multiple attempts").
+      if [ -z "$(jq -r '.runner_name // ""' <<<"$job")" ] && [ "$(jq -r '.steps | length' <<<"$job")" = "0" ]; then
+        printf '🏗 No runner — GitHub never assigned a hosted runner (capacity, re-run later)\tflake'
+      else
+        printf '⏱ Timed out — hit the per-shard timeout-minutes cap (slow/wedged shard)\tflake'
+      fi
       return ;;
   esac
 
@@ -125,5 +158,5 @@ echo "| --- | --- | --- |"
 # Stable sort by priority (col 1), keeping discovery order within a bucket; drop the key column.
 printf '%s' "$rows" | sort -s -t$'\t' -k1,1n | cut -f2-
 echo ""
-echo "<sub>🖼 screenshot mismatch · 🚬 app/build broken · 📵 emulator · 🔌 runtime · 📦 artifact · 🤖 driver · ⏱ timeout. "
+echo "<sub>🖼 screenshot mismatch · 🚬 app/build broken · 📵 emulator · 🔌 runtime · 📦 artifact · 🤖 driver · ⏱ timeout · 🏗 no runner. "
 echo "Only 🖼 and 🚬 point at the code under test; the rest are environment/flake and a re-run usually clears them.</sub>"
